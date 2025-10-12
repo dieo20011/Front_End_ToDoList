@@ -6,7 +6,6 @@ import { AuthGuard } from '../core/guard/auth.guard';
 import { GuestGuard } from '../core/guard/guest.guard';
 import { HolidayComponent } from './feature/holiday/holiday.component';
 import { CalendarViewComponent } from './feature/calendar-view/calendar-view.component';
-import { NewsComponent } from './feature/news/news.component';
 import { PromodoManagementComponent } from './feature/promodo-management/promodo-management.component';
 import { LoveTimelineComponent } from './feature/love-timeline/love-timeline.component';
 export const routes: Routes = [
@@ -28,10 +27,6 @@ export const routes: Routes = [
       {
         path: 'holiday',
         component: HolidayComponent
-      },
-      {
-        path: 'news',
-        component: NewsComponent
       },
       {
         path: 'pomodoro',

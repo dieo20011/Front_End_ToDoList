@@ -37,6 +37,7 @@ export class HeaderComponent implements OnInit {
   isAdmin = signal(false);
   selectedIndex = signal(0);
   loading = signal(false);
+  avatarUrl = signal('');
   constructor(
     private readonly _tokenSvc: TokenDecodeService,
     private readonly _notification: NzNotificationService,
@@ -59,6 +60,7 @@ export class HeaderComponent implements OnInit {
         next: (resp) => {
           if(resp.status) {
             this.userName.set(resp.data.fullname);
+            this.avatarUrl.set(resp.data.avatar || '');
             if(resp.data.email === "phamduyluan102001@gmail.com") {
               this.isAdmin.set(true);
             }

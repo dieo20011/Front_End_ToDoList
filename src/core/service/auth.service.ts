@@ -18,8 +18,8 @@ export class AuthApiService {
     return this.httpClient.post<ApiResponse<UserProfile>>(this._base + '/api/auth/login', data);
   }
 
-  public updateUserInfo(id: string, data: {fullname: string, username: string, email: string}) {
-      return this.httpClient.put<ApiResponse<never>>(this._base + '/api/auth/update-info/' + id, data);
+  public updateUserInfoWithAvatar(id: string, formData: FormData) {
+      return this.httpClient.put<ApiResponse<never>>(this._base + '/api/auth/update-info-with-image/' + id, formData);
   }
 
   public updatePassword(id: string, data: {newPassword: string, oldPassword: string}) {
