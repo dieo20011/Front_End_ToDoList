@@ -28,10 +28,13 @@
       </div>
       
       <div nz-dropdown [nzDropdownMenu]="menuSetting">
-          <p class="text-[15px] font-bold text-primary cursor-pointer hover:underline">
-              {{ getPartOfDate().greeting + ', ' + userName() }}
-              <span>{{ getPartOfDate().icon }}</span>
-          </p>
+          <div class="flex items-center gap-2">
+            <p class="text-[15px] font-bold text-primary cursor-pointer hover:underline">
+                {{ getPartOfDate().greeting + ', ' + userName() }}
+                <span>{{ getPartOfDate().icon }}</span>
+            </p>
+            <img [src]="avatarUrl()" class="w-15 h-15 rounded-full" alt="avatar" />
+          </div>
           <nz-dropdown-menu #menuSetting="nzDropdownMenu">
               <ul nz-menu class="w-48">
                   <li nz-menu-item (click)="openPopUpEditInformation()" class="p-4 hover:bg-gray-100"> 

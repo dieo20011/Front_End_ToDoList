@@ -7,4 +7,5 @@ export interface UserInfoRespone {
     fullname: string;
     username: string;
     email: string;
+    avatar?: string;
 }
