@@ -107,7 +107,7 @@ export class CalendarViewComponent implements OnInit {
         });
       this._calendarSvc.getHolidayData(this.tokenDetails?.userId).subscribe((resp) => {
         if (resp.status) {
-          this.holidayData = resp.data.items;
+          this.holidayData = resp.data;
         }
       });
     }
@@ -296,8 +296,7 @@ export class CalendarViewComponent implements OnInit {
   });
 
     if (holiday) {
-      // If this is a recurring task, treat it as a task, not a holiday
-      if (holiday.isRecurring) {
+      if (holiday.isRecurring && !holiday.isAnnualHoliday) {
         const adjustedDate = this.adjustWeekendToMonday(normalizedDate);
         return [
           {
@@ -312,19 +311,18 @@ export class CalendarViewComponent implements OnInit {
             isUrgent: false,
           },
         ];
-      } else {
-        // Regular holiday
-        return [
-          {
-            title: holiday.name,
-            fromDate: normalizedDate.toISOString(),
-            toDate: normalizedDate.toISOString(),
-            avatar: '',
-            isHoliday: true,
-            isWeekend: false,
-          },
-        ];
       }
+
+      return [
+        {
+          title: holiday.name,
+          fromDate: normalizedDate.toISOString(),
+          toDate: normalizedDate.toISOString(),
+          avatar: '',
+          isHoliday: true,
+          isWeekend: false,
+        },
+      ];
     }
 
     // 3. Check for weekend
@@ -549,30 +547,27 @@ export class CalendarViewComponent implements OnInit {
     holidayMonth: number, 
     holidayYear: number
   ): boolean {
-    if (!holiday.isRecurring) {
-      // Non-recurring event: exact date match
+    const currentDate = new Date(year, month, dayOfMonth);
+    const holidayStartDate = new Date(holidayYear, holidayMonth, holidayDayOfMonth);
+
+    if (!holiday.isRecurring && !holiday.isAnnualHoliday) {
+      // One-time holiday: exact date match only
       return holidayDayOfMonth === dayOfMonth && 
              holidayMonth === month && 
              holidayYear === year;
     }
 
-    // For recurring events, we need to check the pattern
-    const currentDate = new Date(year, month, dayOfMonth);
-    const holidayStartDate = new Date(holidayYear, holidayMonth, holidayDayOfMonth);
-    
-    // Event should start from the original date onwards
+    // Annual or recurring: must be on or after the original date
     if (currentDate < holidayStartDate) {
       return false;
     }
 
     if (holiday.isAnnualHoliday) {
-      // Both annual and monthly recurring when isAnnualHoliday is true
-      const isAnnualMatch = holidayDayOfMonth === dayOfMonth && holidayMonth === month;
-      const isMonthlyMatch = holidayDayOfMonth === dayOfMonth;
-      return isAnnualMatch || isMonthlyMatch;
-    } else {
-      // Monthly recurring only: same day every month from start date onwards
-      return holidayDayOfMonth === dayOfMonth;
+      // Annual holiday: same day + same month, any year from start date
+      return holidayDayOfMonth === dayOfMonth && holidayMonth === month;
     }
+
+    // Monthly recurring only: same day of month from start date onwards
+    return holidayDayOfMonth === dayOfMonth;
   }
 }
