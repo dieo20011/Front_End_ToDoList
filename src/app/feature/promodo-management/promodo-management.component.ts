@@ -1,266 +1,99 @@
-import { Component, signal, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnDestroy, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
 
-interface PomodoroSettings {
-  workTime: number; // in minutes
-  shortBreak: number; // in minutes
-  longBreak: number; // in minutes
-  longBreakInterval: number; // number of work sessions before long break
-}
+type Session = 'work' | 'shortBreak' | 'longBreak';
+type Setting = 'workTime' | 'shortBreak' | 'longBreak' | 'longBreakInterval';
 
 @Component({
   selector: 'app-promodo-management',
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule],
   templateUrl: './promodo-management.component.html',
   styleUrl: './promodo-management.component.scss'
 })
-export class PromodoManagementComponent implements OnInit, OnDestroy {
-  // Timer state
-  timeLeft = signal(25 * 60); // 25 minutes in seconds
+export class PromodoManagementComponent implements OnDestroy {
+  timeLeft = signal(25 * 60);
   isRunning = signal(false);
-  isPaused = signal(false);
-  currentSession = signal<'work' | 'shortBreak' | 'longBreak'>('work');
+  currentSession = signal<Session>('work');
   sessionCount = signal(0);
-  
-  // Settings
-  settings = signal<PomodoroSettings>({
-    workTime: 25,
-    shortBreak: 5,
-    longBreak: 15,
-    longBreakInterval: 4
-  });
-  
-  // Audio
-  private audioContext: AudioContext | null = null;
-  private backgroundMusic: any = null;
-  isMusicPlaying = signal(false);
-  
-  // Timer interval
-  private timerInterval: any = null;
-  
-  ngOnInit() {
-    this.initializeAudio();
-    this.updateTimerDisplay();
+  readonly minutes = signal(0);
+  paused = signal(false);
+  readonly modes = [
+    { key: 'work', name: 'Focus' },
+    { key: 'shortBreak', name: 'Short break' },
+    { key: 'longBreak', name: 'Long break' }
+  ] as const;
+  readonly fields = [
+    { key: 'workTime', label: 'Focus', max: 120 },
+    { key: 'shortBreak', label: 'Short break', max: 120 },
+    { key: 'longBreak', label: 'Long break', max: 120 },
+    { key: 'longBreakInterval', label: 'Long break every', max: 12 }
+  ] as const;
+  settings = signal({ workTime: 25, shortBreak: 5, longBreak: 15, longBreakInterval: 4 });
+  private timer: ReturnType<typeof setInterval> | null = null;
+  private endAt = 0;
+
+  ngOnDestroy(): void { this.clearTimer(); }
+
+  startTimer(): void {
+    if (this.isRunning()) return;
+    this.endAt = Date.now() + this.timeLeft() * 1000;
+    this.paused.set(false);
+    this.isRunning.set(true);
+    this.timer = setInterval(() => {
+      const remaining = Math.max(0, Math.ceil((this.endAt - Date.now()) / 1000));
+      this.timeLeft.set(remaining);
+      if (remaining === 0) this.completeSession();
+    }, 250);
   }
-  
-  ngOnDestroy() {
-    this.stopTimer();
-    this.stopBackgroundMusic();
+
+  pauseTimer(): void {
+    this.timeLeft.set(Math.max(0, Math.ceil((this.endAt - Date.now()) / 1000)));
+    if (!this.timeLeft()) return this.completeSession();
+    this.clearTimer();
+    this.paused.set(true);
   }
-  
-  // Audio initialization
-  private async initializeAudio() {
-    try {
-      this.audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
-    } catch (error) {
-      console.warn('Web Audio API not supported');
-    }
+
+  resetTimer(): void { this.clearTimer(); this.timeLeft.set(this.duration() * 60); }
+
+  selectSession(session: Session): void {
+    this.clearTimer();
+    this.currentSession.set(session);
+    this.timeLeft.set(this.duration() * 60);
   }
-  
-  // Background music methods
-  async playBackgroundMusic() {
-    if (!this.audioContext) return;
-    
-    try {
-      // Create a simple ambient sound using Web Audio API
-      const oscillator = this.audioContext.createOscillator();
-      const gainNode = this.audioContext.createGain();
-      
-      oscillator.connect(gainNode);
-      gainNode.connect(this.audioContext.destination);
-      
-      oscillator.frequency.setValueAtTime(220, this.audioContext.currentTime); // A3 note
-      oscillator.type = 'sine';
-      
-      gainNode.gain.setValueAtTime(0.1, this.audioContext.currentTime);
-      gainNode.gain.exponentialRampToValueAtTime(0.01, this.audioContext.currentTime + 2);
-      
-      oscillator.start();
-      oscillator.stop(this.audioContext.currentTime + 2);
-      
-      this.backgroundMusic = oscillator as any;
-      this.isMusicPlaying.set(true);
-    } catch (error) {
-      console.warn('Could not play background music:', error);
-    }
-  }
-  
-  stopBackgroundMusic() {
-    if (this.backgroundMusic) {
-      this.backgroundMusic.stop();
-      this.backgroundMusic = null;
-    }
-    this.isMusicPlaying.set(false);
-  }
-  
-  // Timer methods
-  startTimer() {
-    if (this.isPaused()) {
-      this.resumeTimer();
+
+  updateSetting(key: Setting, event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const value = Number(input.value);
+    const previous = this.settings()[key];
+    if (!Number.isInteger(value) || value < 1 || value > (key === 'longBreakInterval' ? 12 : 120)) {
+      input.value = String(previous);
       return;
     }
-    
-    this.isRunning.set(true);
-    this.isPaused.set(false);
-    this.playBackgroundMusic();
-    
-    this.timerInterval = setInterval(() => {
-      const currentTime = this.timeLeft();
-      if (currentTime <= 0) {
-        this.completeSession();
-        return;
-      }
-      this.timeLeft.set(currentTime - 1);
-    }, 1000);
+    this.settings.update(settings => ({ ...settings, [key]: value }));
+    this.resetTimer();
   }
-  
-  pauseTimer() {
+
+  private clearTimer(): void {
+    if (this.timer !== null) clearInterval(this.timer);
+    this.timer = null;
+    this.paused.set(false);
     this.isRunning.set(false);
-    this.isPaused.set(true);
-    this.stopTimer();
-    this.stopBackgroundMusic();
   }
-  
-  resumeTimer() {
-    this.isRunning.set(true);
-    this.isPaused.set(false);
-    this.playBackgroundMusic();
-    
-    this.timerInterval = setInterval(() => {
-      const currentTime = this.timeLeft();
-      if (currentTime <= 0) {
-        this.completeSession();
-        return;
-      }
-      this.timeLeft.set(currentTime - 1);
-    }, 1000);
-  }
-  
-  stopTimer() {
-    if (this.timerInterval) {
-      clearInterval(this.timerInterval);
-      this.timerInterval = null;
+
+  private completeSession(): void {
+    const wasWork = this.currentSession() === 'work';
+    if (wasWork) {
+      this.minutes.update(value => value + this.duration());
+      this.sessionCount.update(count => count + 1);
     }
-    this.isRunning.set(false);
-    this.isPaused.set(false);
-    this.stopBackgroundMusic();
+    const next = wasWork ? (this.sessionCount() % this.settings().longBreakInterval === 0 ? 'longBreak' : 'shortBreak') : 'work';
+    this.selectSession(next);
   }
-  
-  resetTimer() {
-    this.stopTimer();
-    this.updateTimerDisplay();
-  }
-  
-  completeSession() {
-    this.stopTimer();
-    this.playNotificationSound();
-    
-    if (this.currentSession() === 'work') {
-      const newCount = this.sessionCount() + 1;
-      this.sessionCount.set(newCount);
-      
-      if (newCount % this.settings().longBreakInterval === 0) {
-        this.currentSession.set('longBreak');
-        this.timeLeft.set(this.settings().longBreak * 60);
-      } else {
-        this.currentSession.set('shortBreak');
-        this.timeLeft.set(this.settings().shortBreak * 60);
-      }
-    } else {
-      this.currentSession.set('work');
-      this.timeLeft.set(this.settings().workTime * 60);
-    }
-  }
-  
-  private playNotificationSound() {
-    if (!this.audioContext) return;
-    
-    try {
-      const oscillator = this.audioContext.createOscillator();
-      const gainNode = this.audioContext.createGain();
-      
-      oscillator.connect(gainNode);
-      gainNode.connect(this.audioContext.destination);
-      
-      // Play a pleasant notification sound
-      oscillator.frequency.setValueAtTime(800, this.audioContext.currentTime);
-      oscillator.frequency.setValueAtTime(1000, this.audioContext.currentTime + 0.1);
-      oscillator.frequency.setValueAtTime(1200, this.audioContext.currentTime + 0.2);
-      
-      oscillator.type = 'sine';
-      gainNode.gain.setValueAtTime(0.3, this.audioContext.currentTime);
-      gainNode.gain.exponentialRampToValueAtTime(0.01, this.audioContext.currentTime + 0.5);
-      
-      oscillator.start();
-      oscillator.stop(this.audioContext.currentTime + 0.5);
-    } catch (error) {
-      console.warn('Could not play notification sound:', error);
-    }
-  }
-  
-  private updateTimerDisplay() {
+
+  duration(): number {
     const session = this.currentSession();
-    switch (session) {
-      case 'work':
-        this.timeLeft.set(this.settings().workTime * 60);
-        break;
-      case 'shortBreak':
-        this.timeLeft.set(this.settings().shortBreak * 60);
-        break;
-      case 'longBreak':
-        this.timeLeft.set(this.settings().longBreak * 60);
-        break;
-    }
+    return session === 'work' ? this.settings().workTime : session === 'shortBreak' ? this.settings().shortBreak : this.settings().longBreak;
   }
-  
-  // Format time display
-  formatTime(seconds: number): string {
-    const mins = Math.floor(seconds / 60);
-    const secs = seconds % 60;
-    return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
-  }
-  
-  // Expose Math for template
-  Math = Math;
-  
-  // Get session display name
-  getSessionName(): string {
-    switch (this.currentSession()) {
-      case 'work': return 'Work Time';
-      case 'shortBreak': return 'Short Break';
-      case 'longBreak': return 'Long Break';
-      default: return 'Work Time';
-    }
-  }
-  
-  // Get progress percentage
-  getProgress(): number {
-    const session = this.currentSession();
-    let totalTime: number;
-    
-    switch (session) {
-      case 'work':
-        totalTime = this.settings().workTime * 60;
-        break;
-      case 'shortBreak':
-        totalTime = this.settings().shortBreak * 60;
-        break;
-      case 'longBreak':
-        totalTime = this.settings().longBreak * 60;
-        break;
-      default:
-        totalTime = this.settings().workTime * 60;
-    }
-    
-    return ((totalTime - this.timeLeft()) / totalTime) * 100;
-  }
-  
-  // Update settings
-  updateSettings(newSettings: Partial<PomodoroSettings>) {
-    this.settings.set({ ...this.settings(), ...newSettings });
-    if (!this.isRunning()) {
-      this.updateTimerDisplay();
-    }
-  }
+  progress(): number { return Math.max(0, Math.min(100, (1 - this.timeLeft() / (this.duration() * 60)) * 100)); }
+  formatTime(seconds: number): string { return `${Math.floor(seconds / 60).toString().padStart(2, '0')}:${(seconds % 60).toString().padStart(2, '0')}`; }
 }

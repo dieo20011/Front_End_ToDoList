@@ -1,69 +1,52 @@
-<div class="pomodoro-container mt-[10px]">
-  <!-- Header -->
-  <div class="pomodoro-header">
-    <h1 class="pomodoro-title">🍅 Pomodoro Timer</h1>
-    <div class="session-info">
-      <span class="session-name">{{ getSessionName() }}</span>
-      <span class="session-count mt-[7px]">Session {{ sessionCount() }}</span>
-    </div>
+<main class="spring-wrap">
+  <div class="spring-banner">
+    <h1>Pomodoro</h1>
+    <span>{{ minutes() }} min focused · {{ sessionCount() }} sessions completed</span>
   </div>
-
-  <!-- Timer Circle -->
-  <div class="timer-container">
-    <div class="timer-circle" [class.running]="isRunning()" [class.paused]="isPaused()">
-      <svg class="progress-ring" width="300" height="300">
-        <circle class="progress-ring-circle" stroke="#e5e7eb" stroke-width="8" fill="transparent" r="140" cx="150"
-          cy="150" />
-        <circle class="progress-ring-circle progress-ring-fill" [style.stroke-dasharray]="2 * Math.PI * 140"
-          [style.stroke-dashoffset]="2 * Math.PI * 140 * (1 - getProgress() / 100)" stroke="#10b981" stroke-width="8"
-          fill="transparent" r="140" cx="150" cy="150" />
-      </svg>
-      <div class="timer-display">
-        <div class="time-text">{{ formatTime(timeLeft()) }}</div>
-        <div class="session-indicator">{{ getSessionName() }}</div>
+  <div class="layout">
+    <section class="spring-sheet timer" aria-label="Pomodoro timer">
+      <div class="modes">
+        @for (mode of modes; track mode.key) {
+          <button [attr.aria-pressed]="currentSession() === mode.key" (click)="currentSession() !== mode.key && selectSession(mode.key)">{{ mode.name }}</button>
+        }
       </div>
-    </div>
-  </div>
-
-  <!-- Control Buttons -->
-  <div class="grid grid-cols-3 gap-3">
-    <button *ngIf="!isRunning() && !isPaused()" (click)="startTimer()" class="btn btn-primary btn-large">
-      <span class="btn-icon">▶️</span>
-      Start
-    </button>
-
-    <button *ngIf="isRunning()" (click)="pauseTimer()" class="btn btn-secondary btn-large">
-      <span class="btn-icon">⏸️</span>
-      Pause
-    </button>
-
-    <button *ngIf="isPaused()" (click)="resumeTimer()" class="btn btn-primary btn-large">
-      <span class="btn-icon">▶️</span>
-      Resume
-    </button>
-
-    <button (click)="resetTimer()" class="btn btn-outline btn-large" [disabled]="!isRunning() && !isPaused()">
-      <span class="btn-icon">🔄</span>
-      Reset
-    </button>
-    <button (click)="isMusicPlaying() ? stopBackgroundMusic() : playBackgroundMusic()" class="btn btn-music"
-      [class.active]="isMusicPlaying()">
-      <span class="btn-icon">{{ isMusicPlaying() ? '🔊' : '🔇' }}</span>
-      {{ isMusicPlaying() ? 'Stop Music' : 'Play Music' }}
-    </button>
-  </div>
-
-  <!-- Settings Panel -->
-  <div class="settings-panel">
-    <h3 class="settings-title">⚙️ Settings</h3>
-    <div class="settings-grid">
-      <div class="setting-item">
-        <label>Work Time (minutes)</label>
-        <input type="number" [(ngModel)]="settings().workTime"
-          (change)="updateSettings({workTime: settings().workTime})" min="1" max="60" class="setting-input"
-          title="Work time in minutes" placeholder="25" />
+      <div class="dial" [style.--remaining]="100 - progress() + '%'">
+        <div>
+          <svg viewBox="-20 -20 40 40" width="38" aria-hidden="true">
+            @for (a of [0,72,144,216,288]; track a) {
+              <ellipse cy="-9" rx="7" ry="10" fill="#c83943" [attr.transform]="'rotate('+a+')'"/>
+            }
+            <circle r="5" fill="#ffc763"/>
+          </svg>
+          <strong role="timer">{{ formatTime(timeLeft()) }}</strong>
+          <span aria-live="polite">{{ paused() ? 'Paused' : currentSession() === 'work' ? 'Focus time' : 'Break time' }}</span>
+        </div>
       </div>
-    </div>
+      <div class="spring-group">
+        <button class="spring-btn primary" (click)="isRunning() ? pauseTimer() : startTimer()">
+          {{ isRunning() ? 'Pause' : paused() ? 'Resume' : 'Start session' }}
+        </button>
+        <button class="spring-btn" (click)="resetTimer()">Reset</button>
+      </div>
+    </section>
+    <aside class="spring-sheet">
+      <h2>Focus cycle</h2>
+      <div class="steps">
+        @for (step of [1,2,3,4,5,6,7,8,9,10,11,12].slice(0,settings().longBreakInterval); track $index) {
+          <i [class.filled]="$index < sessionCount() % settings().longBreakInterval"></i>
+        }
+      </div>
+      <p>{{ settings().longBreakInterval - sessionCount() % settings().longBreakInterval }} sessions until a long break</p>
+      <h2>Timer settings</h2>
+      @for (field of fields; track field.key) {
+        <label>
+          {{ field.label }}
+          <input type="number" min="1" [max]="field.max" [value]="settings()[field.key]"
+            (change)="updateSetting(field.key, $event)" [disabled]="isRunning() || paused()">
+          <small>{{ field.max === 12 ? 'sessions' : 'min' }}</small>
+        </label>
+      }
+      @if (isRunning() || paused()) { <p>Finish or reset this session to edit settings.</p> }
+    </aside>
   </div>
-
-</div>
+</main>

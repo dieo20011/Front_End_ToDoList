@@ -1,0 +1,20 @@
+:host {position:absolute;right:6%;bottom:5%}
+.gifts {display:flex;gap:10px;justify-content:center;padding-bottom:30px;position:relative}
+.gift {position:relative;cursor:pointer;width:48px;height:72px;border-radius:6px;background:#d52631;border:1px solid #f9b44a;box-shadow:0 5px 10px #52051166;transition:transform .3s}
+.gift-0 {rotate:-12deg;top:7px}
+.gift-1 {background:#ac152a}
+.gift-2 {rotate:12deg;top:7px}
+.lid {position:absolute;inset:0 0 auto;height:29px;border-radius:5px 5px 50% 50%;background:#ed4133;border-bottom:1px solid #ffc762;transform-origin:top;transition:transform .32s}
+.box {position:absolute;inset:20px 0 auto;margin:auto;width:21px;height:21px;line-height:21px;background:#ffd676;border-radius:50%;color:#a11f25}
+.gift:hover,.open {transform:translateY(-6px)}
+.open .lid {transform:rotateX(165deg)}
+.sparkles {position:absolute;left:45%;top:20%}
+.sparkles i {position:absolute;width:6px;height:8px;background:#ffdb74;opacity:0}
+.open i {animation:burst .85s ease-out}
+@for $i from 1 through 6 {
+  i:nth-child(#{$i}) {rotate:($i - 3.5)*35deg}
+}
+@keyframes burst {0%{opacity:1}to{opacity:0;transform:translateY(-70px) rotate(160deg)}}
+.hint {position:absolute;bottom:0;color:#fff1c8;font:600 13px system-ui;white-space:nowrap}
+@media(max-width:850px){:host{position:relative;inset:auto}.gift{height:58px;width:44px}}
+@media(prefers-reduced-motion:reduce){.gift,.lid{transition:none}.open i{animation:none}}

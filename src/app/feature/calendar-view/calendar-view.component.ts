@@ -6,7 +6,7 @@ import {
   ToDoStatus,
   ToDoList,
 } from './calendar-view.interface';
-import moment from 'moment';
+import { NzIconModule } from 'ng-zorro-antd/icon';
 import { CalendarViewApiService } from './calendar-view.service';
 import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzModalModule, NzModalService } from 'ng-zorro-antd/modal';
@@ -26,6 +26,7 @@ import { HolidayService } from '../holiday/holiday.service';
   selector: 'app-calendar-view',
   imports: [
     CommonModule,
+    NzIconModule,
     NzButtonModule,
     NzModalModule,
     NzSelectModule,
@@ -55,26 +56,13 @@ export class CalendarViewComponent implements OnInit {
   days: IDayListData[] = [];
   viewCalendarType = 3;
   monthTitle: string = '';
-  weekTitle: string = '';
-  viewDataType: number = 1;
-  isViewDataTypeCalendar = false;
   today = new Date();
   ToDoStatus = ToDoStatus;
   toDoStatusList = ToDoList;
   holidayData: IHoliday[] = [];
-  viewLeaveTypeList = [
-    {
-      value: 0,
-      label: 'Table view',
-    },
-    {
-      value: 1,
-      label: 'Calendar view',
-    },
-  ];
   statusToDo: number = 3;
   ToDoStatusList = [
-    { value: 3, label: 'All' },
+    { value: 3, label: 'All statuses' },
     { value: 0, label: 'Pending' },
     { value: 1, label: 'In progress' },
     { value: 2, label: 'Completed' },
@@ -167,7 +155,7 @@ export class CalendarViewComponent implements OnInit {
     }
 
     // Add days from next month
-    const remainingDays = 7 - (this.days.length % 7);
+    const remainingDays = (7 - this.days.length % 7) % 7;
     for (let i = 1; i <= remainingDays; i++) {
       const day = new Date(lastDayOfMonth);
       day.setDate(day.getDate() + i);
@@ -177,20 +165,14 @@ export class CalendarViewComponent implements OnInit {
     // Update monthTitle
     const monthName = months[currentDate.getMonth()];
     this.monthTitle = `${monthName} ${currentDate.getFullYear()}`;
-    // Update week number
-    const startOfYear = new Date(currentDate.getFullYear(), 0, 1);
-    const daysBetween = Math.floor(
-      (currentDate.getTime() - startOfYear.getTime()) / (24 * 60 * 60 * 1000)
-    );
-    const weekNumber = Math.ceil((daysBetween + 1) / 7);
-    this.weekTitle = `Week ${weekNumber}`;
-    //
-    const fromDate = new Date(this.days[0].date);
-    const endDate = new Date(this.days[this.days.length - 1].date);
-    // this.gridFilter.get('fromDate')?.setValue(fromDate);
-    // this.gridFilter.get('toDate')?.setValue(endDate);
-    // this.search();
   }
+
+  goToday() {
+    this.currentDate = new Date();
+    this.today = this.currentDate;
+    this.generateCalendar(this.currentDate);
+  }
+
   //Change Type both 'Week' and 'Month'
   changeDate(action: 'increase' | 'decrease') {
     if (this.viewCalendarType === 2) {
@@ -214,6 +196,7 @@ export class CalendarViewComponent implements OnInit {
   //View calendar with Type = 'Month'
   changeMonth(action: 'increase' | 'decrease') {
     const newDate = new Date(this.currentDate);
+    newDate.setDate(1);
     if (action === 'increase') {
       newDate.setMonth(newDate.getMonth() + 1);
     } else {
@@ -231,7 +214,6 @@ export class CalendarViewComponent implements OnInit {
 
     const dayOfMonth = normalizedDate.getDate();
     const month = normalizedDate.getMonth();
-    const dayOfWeek = this.adjustWeekdayIndex(normalizedDate.getDay());
     const year = normalizedDate.getFullYear();
 
     // 1. Check for events from API
@@ -249,142 +231,42 @@ export class CalendarViewComponent implements OnInit {
       return localFromDate <= normalizedDate && localToDate >= normalizedDate;
     });
 
-    if (events.length > 0) {
-      // Sort events with priority: Urgent > Status > Title
-      return this.sortEventsByPriority(events);
-    }
-
-      // 2. Check for holiday
-  const holiday = this.holidayData.find(holiday => {
-    const holidayDate = new Date(holiday.fromDate);
-    holidayDate.setHours(0, 0, 0, 0);
-
-    const holidayDayOfMonth = holidayDate.getDate();
-    const holidayMonth = holidayDate.getMonth();
-    const holidayYear = holidayDate.getFullYear();
-
-    // For recurring tasks, first check if original config was on weekend
-    if (holiday.isRecurring) {
-      const originalDayOfWeek = this.adjustWeekdayIndex(holidayDate.getDay());
-      
-      // Debug log to check what day it actually is
-      
-      // If original config was on weekend, skip this holiday entirely
-      if (originalDayOfWeek === 5 || originalDayOfWeek === 6) {
-        return false;
+    const holidays = this.holidayData.filter(holiday => {
+      const start = new Date(holiday.fromDate);
+      start.setHours(0, 0, 0, 0);
+      if (!holiday.isRecurring && !holiday.isAnnualHoliday) {
+        const end = new Date(holiday.toDate || holiday.fromDate);
+        end.setHours(0, 0, 0, 0);
+        return start <= normalizedDate && normalizedDate <= end;
       }
-      
-      const isOriginalMatch = this.isHolidayMatch(holiday, dayOfMonth, month, year, holidayDayOfMonth, holidayMonth, holidayYear);
-      
-      // If original match is on weekend, don't show it, check for adjusted Monday instead
-      if (isOriginalMatch) {
-        const currentDayOfWeek = this.adjustWeekdayIndex(normalizedDate.getDay());
-        if (currentDayOfWeek === 5 || currentDayOfWeek === 6) {
-          // This is weekend occurrence, don't show here
-          return false;
-        }
-        return true;
+      if (holiday.isAnnualHoliday) {
+        return this.isHolidayMatch(holiday, dayOfMonth, month, year,
+          start.getDate(), start.getMonth(), start.getFullYear());
       }
-      
-      // Check if this date is an adjusted Monday from a weekend recurring task
-      const isAdjustedMonday = this.isAdjustedMondayForRecurring(normalizedDate, holiday);
-      
-      return isAdjustedMonday;
-    }
-
-    return this.isHolidayMatch(holiday, dayOfMonth, month, year, holidayDayOfMonth, holidayMonth, holidayYear);
-  });
-
-    if (holiday) {
-      if (holiday.isRecurring && !holiday.isAnnualHoliday) {
-        const adjustedDate = this.adjustWeekendToMonday(normalizedDate);
-        return [
-          {
-            id: holiday.id?.toString() || '',
-            title: holiday.name,
-            description: holiday.description || '',
-            fromDate: adjustedDate.toISOString(),
-            toDate: adjustedDate.toISOString(),
-            isHoliday: false,
-            isWeekend: false,
-            status: ToDoStatus.RecurringTask,
-            isUrgent: false,
-          },
-        ];
-      }
-
-      return [
-        {
-          title: holiday.name,
-          fromDate: normalizedDate.toISOString(),
-          toDate: normalizedDate.toISOString(),
-          avatar: '',
-          isHoliday: true,
-          isWeekend: false,
-        },
-      ];
-    }
-
-    // 3. Check for weekend
-    if (dayOfWeek === 6 || dayOfWeek === 5) {
-      return [
-        {
-          title: 'Weekend',
-          fromDate: normalizedDate.toISOString(),
-          toDate: normalizedDate.toISOString(),
-          avatar: '',
-          isHoliday: true,
-          isWeekend: true,
-        },
-      ];
-    }
-
-    // 4. No event, no holiday, not weekend
-    return [];
-  }
-
-  // Get Week by currentDate
-  getWeekDays(date: Date) {
-    const startOfWeek = moment(date).startOf('isoWeek').toDate();
-    const endOfWeek = moment(date).endOf('isoWeek').toDate();
-
-    return this.days.filter((day) => {
-      return day.date >= startOfWeek && day.date <= endOfWeek;
+      if (this.adjustWeekdayIndex(start.getDay()) >= 5) return false;
+      const matches = this.isHolidayMatch(holiday, dayOfMonth, month, year,
+        start.getDate(), start.getMonth(), start.getFullYear());
+      return matches ? this.adjustWeekdayIndex(normalizedDate.getDay()) < 5
+        : this.isAdjustedMondayForRecurring(normalizedDate, holiday);
     });
+
+    return [...events, ...holidays.map(item => ({
+      id: item.id, title: item.name, isHoliday: true
+    }))];
   }
 
-  changeViewDataType(event: any) {
-    this.viewDataType = event;
-    localStorage.setItem('viewDataTypeSelfLeave', this.viewDataType.toString());
-    if (this.viewDataType === 0) {
-      this.isViewDataTypeCalendar = false;
-      this.viewCalendarType = 3;
-      // this.gridFilter.get('fromDate')?.patchValue('');
-      // this.gridFilter.get('toDate')?.patchValue('');
-    } else {
-      this.isViewDataTypeCalendar = true;
-      this.generateCalendar(this.today);
-    }
+  get weekDays() {
+    const start = this.days.findIndex(day => day.date.toDateString() === this.currentDate.toDateString());
+    const monday = start - start % 7;
+    return this.days.slice(monday, monday + 7);
   }
 
-  getDataFromLocalStorage() {
-    const storedViewDataType = localStorage.getItem('viewDataTypeSelfLeave');
-    if (storedViewDataType) {
-      this.viewDataType = parseInt(storedViewDataType);
-      if (this.viewDataType === 0) {
-        this.isViewDataTypeCalendar = false;
-      } else {
-        this.isViewDataTypeCalendar = true;
-        this.generateCalendar(this.today);
-      }
-    }
-  }
-
-  openAddTask() {
+  openAddTask(date = new Date()) {
     const modalRef = this._nzModalSvc.create({
       nzContent: TodoAddTaskComponent,
-      nzWidth: 700,
-      nzData: { userId: this.tokenDetails?.userId },
+      nzClassName: 'spring-dialog',
+      nzWidth: 560,
+      nzData: { date, userId: this.tokenDetails?.userId },
       nzMaskClosable: false,
       nzFooter: null,
     });
@@ -398,7 +280,8 @@ export class CalendarViewComponent implements OnInit {
   openEditTask(data: CalendarRespone) {
     const modalRef = this._nzModalSvc.create({
       nzContent: TodoAddTaskComponent,
-      nzWidth: 700,
+      nzClassName: 'spring-dialog',
+      nzWidth: 560,
       nzData: { data: data, userId: this.tokenDetails?.userId },
       nzMaskClosable: false,
       nzFooter: null,
@@ -467,24 +350,7 @@ export class CalendarViewComponent implements OnInit {
   }
 
   /**
-   * Adjust weekend dates to Monday for recurring tasks
-   */
-  private adjustWeekendToMonday(date: Date): Date {
-    const adjustedDate = new Date(date);
-    const dayOfWeek = this.adjustWeekdayIndex(adjustedDate.getDay());
-    
-    // If it's Saturday (5) or Sunday (6), move to next Monday
-    if (dayOfWeek === 5) { // Saturday
-      adjustedDate.setDate(adjustedDate.getDate() + 2);
-    } else if (dayOfWeek === 6) { // Sunday
-      adjustedDate.setDate(adjustedDate.getDate() + 1);
-    }
-    
-    return adjustedDate;
-  }
-
-  /**
-   * Check if current date is an adjusted Monday from a weekend recurring task
+   * Check for weekend dates carried to Monday
    */
   private isAdjustedMondayForRecurring(currentDate: Date, holiday: IHoliday): boolean {
     const holidayDate = new Date(holiday.fromDate);

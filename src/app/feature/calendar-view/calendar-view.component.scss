@@ -1,87 +1,51 @@
-.calendar-container {
-    width: 80%;
-    margin: auto;
-  }
-  
-  .view-selector {
-    text-align: center;
-    margin: 20px 0;
-  }
-  
-  .month-view,
-  .week-view,
-  .day-view {
-    display: flex;
-    flex-wrap: wrap;
-  }
-  
-  .day-header {
-    display: flex;
-    justify-content: space-between;
-    font-weight: bold;
-  }
-  
-  .day {
-    width: 40px;
-    height: 40px;
-    text-align: center;
-    border: 1px solid #ddd;
-    margin: 2px;
-    position: relative;
-  }
-  
-  .event {
-    position: absolute;
-    bottom: 5px;
-    left: 5px;
-    font-size: 10px;
-    color: #ff0000;
-  }
-  
-  .border-none {
-    border: none !important;
-    outline: none !important;
-    background: none !important;
-  }
-  
-  .border-outline-none {
-    border: none !important;
-    outline: none !important;
-  }
-  
-  .border-indigo {
-    border: 1px solid #c3dafe !important;
-  }
-  
-  .border-b-indigo {
-    border-bottom: 1px solid #c3dafe !important;
-  }
-  .pending {
-    border-left: 4px solid yellow !important;
-  }
-  .progress {
-    border-left: 2px solid blue !important;
-  }
-  .done {
-    border-left: 2px solid green !important;
-  }
-  .holiday {
-    border-left: 4px solid #9400D3 !important;
-  }
-  .margin-b-0 {
-    margin-bottom: 0px !important;
-  }
-  .calendar-btn {
-    transition:
-      background-color 0.3s ease,
-      color 0.3s ease,
-      transform 0.3s ease,
-      box-shadow 0.3s ease;
-  }
-  .text-white {
-    color: white !important;
-  }
-  .border-red-holiday {
-    border-left: 4px solid #ff69b4 !important;
-  }
-  
+.modes {display:flex;background:#f5f1ed;border-radius:11px;padding:4px}
+.modes button {padding:5px 15px;color:#796963;border-radius:8px}
+.modes [aria-pressed=true] {color:var(--red);background:white;box-shadow:0 1px 4px #4d2d211c}
+.period h2 {margin-right:8px}
+.planner {display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.weekday,.day {border-top:1px solid var(--edge)}
+.weekday {background:#fcf8f3;text-align:center;padding:12px 0;font-weight:600;color:#725e55}
+.day {min-height:clamp(86px,10.6vh,138px);padding:9px;border-right:1px solid var(--edge)}
+.weekly .day {min-height:38vh}
+.planner :nth-child(7n) {border-right:none}
+.planner :is(:nth-child(7n),:nth-child(7n - 1)) {background:#fff8f3;color:#ad3731}
+.planner .muted {background:#fbfaf8;color:#afa39c}
+.planner .current {background:#fff4e4;box-shadow:inset 0 0 0 1px #edb97c}
+.date {display:flex;align-items:center;width:100%;justify-content:space-between}
+.date b {display:grid;place-items:center;width:29px;height:29px;border-radius:50%;font-weight:600}
+.current b {background:var(--red);color:white}
+.date span {opacity:0;color:var(--red);font-size:18px}
+.day:hover span,.date:focus-visible span {opacity:1}
+.day:hover {background:#fff5e9}
+[data-state="0"] {--tone:#985b0a;--wash:#fff1ce}
+[data-state="1"] {--tone:#4058a6;--wash:#e8edff}
+[data-state="2"] {--tone:#20745f;--wash:#daf4e9}
+.festive {--tone:#b32837;--wash:#ffe1e0}
+.event {display:flex;align-items:center;gap:4px;width:fit-content;max-width:100%;margin:4px 0;padding:4px 8px;border-radius:6px;background:var(--wash);color:var(--tone);font-size:13px;overflow-wrap:anywhere}
+.event button:first-child {min-width:0;text-align:left;overflow-wrap:anywhere}
+.erase {padding:0 3px}
+.legend {border-top:1px solid var(--edge);padding:15px;display:flex;justify-content:center;gap:20px;color:#72655c;font-size:13px}
+.legend span:before {content:'';display:inline-block;border-radius:50%;width:8px;height:8px;background:var(--tone);margin-right:6px}
+@media(prefers-reduced-motion:no-preference){
+ .day,.event {transition:background .18s,transform .2s}
+ .event {animation:appear .22s ease-out}
+ .day .event:hover {transform:translateY(-2px)}
+ @keyframes appear {from{opacity:0;transform:translateY(4px)}}
+}
+@media(max-width:960px){
+ .period,.actions {width:100%;gap:5px}
+ .period h2 {font-size:16px;margin-right:auto}
+ .actions {justify-content:space-between}
+ .day {padding:3px}
+ .event {font-size:11px;padding:3px;gap:0}
+}
+@media(max-width:560px){
+ .modes {order:3;width:100%;margin-top:6px}
+ .modes button {flex:1}
+ .date {justify-content:center}
+ .date span,.erase {display:none}
+ .day {min-height:73px}
+ .day .event button:first-child {white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .legend {gap:8px;font-size:11px;flex-wrap:wrap}
+ .period h2 {max-width:44%}
+}

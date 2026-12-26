@@ -1,0 +1,93 @@
+.spring-dashboard {
+  --red:#b6242d;
+  --edge:#eee4da;
+  isolation:isolate;
+  position:relative;
+  background:linear-gradient(#a1152a,#d73931 42%,#ff9c5a 78%) fixed;
+  min-height:100dvh;
+  color:#352829;
+  font:14px/1.5 'Segoe UI',system-ui,sans-serif;
+}
+.spring-wrap {width:min(92%,1500px);margin:auto}
+main.spring-wrap {padding:24px 0 48px}
+.spring-banner {
+  background:linear-gradient(90deg,#7c1024a8,transparent 67%);
+  border-radius:20px;
+  color:#ffe4bf;
+  padding:0 36px;
+  height:116px;
+  display:flex;flex-direction:column;justify-content:center;gap:6px;
+  h1 {font:700 clamp(28px,2.5vw,38px)/1.2 'Segoe UI',sans-serif;color:#fff9eb;letter-spacing:-1px;margin:0}
+  span {display:flex;align-items:center;gap:8px;font-weight:500}
+}
+.spring-sheet {
+  margin-top:20px;background:white;border-radius:18px;
+  border:1px solid var(--edge);box-shadow:0 5px 24px #78461d08;
+  overflow:hidden;
+  button,select {cursor:pointer;font:inherit;font-weight:600}
+  button:disabled {opacity:.45;cursor:default}
+  button:focus-visible,select:focus-visible,input:focus-visible {outline:2px solid var(--red);outline-offset:-2px}
+  h2 {margin:0;font-size:21px;font-weight:650;letter-spacing:-.45px;color:inherit}
+}
+.spring-tools,.spring-group,.spring-btn {display:flex;align-items:center;gap:10px}
+.spring-tools {justify-content:space-between;flex-wrap:wrap;padding:20px 24px}
+.spring-group {flex-wrap:wrap}
+.spring-sheet .spring-btn {
+  justify-content:center;height:40px;border-radius:10px;padding:0 14px;
+  border:1px solid #e8e0d8;background:white;color:#564c49;gap:7px;
+  &:hover:enabled {background:#fff7ed;color:var(--red)}
+  &.primary {background:var(--red);color:white;border-color:transparent;box-shadow:0 3px 6px #a925201a}
+  &.primary:hover {background:#981d25;color:white}
+  &.square {padding:0;width:37px}
+}
+.spring-table {
+  width:100%;table-layout:fixed;
+  th,td {padding:16px 22px;text-align:left;border-top:1px solid var(--edge);overflow-wrap:anywhere}
+  th {background:#fcf9f5;color:#74645c;font-size:13px;font-weight:600}
+  td:last-child,th:last-child {width:92px;text-align:right}
+  tbody tr:hover {background:#fffaf5}
+  button:hover {color:var(--red)}
+  .entry {text-align:left;color:#4c3029}
+  .remove {color:#ae3939;padding:6px;font-size:17px}
+}
+.spring-empty {
+  text-align:center;padding:clamp(56px,10vh,112px) 12px;color:#786860;
+  h3 {font-size:19px;font-weight:650;margin:12px 0 5px;color:#412c26}
+  .anticon {display:grid;place-items:center;margin:auto;width:78px;height:78px;border-radius:50%;background:#fff0df;color:var(--red);font-size:34px}
+}
+.spring-dialog {
+  .ant-modal-content {border-radius:20px;overflow:hidden}
+  .ant-modal-body h2 {color:#87252a;font-size:22px;font-weight:650;margin-bottom:18px}
+  .ant-form-item.no-margin {margin:0 0 16px!important}
+  .ant-input,.ant-btn,.ant-picker,.ant-select-selector {border-radius:9px!important}
+  .ant-picker,.ant-input,.ant-btn {min-height:39px}
+  .ant-btn-primary:enabled,.ant-checkbox-checked .ant-checkbox-inner {background:#b6242d;border-color:#b6242d}
+  .ant-form-item-label {text-align:left}
+  .ant-form-item:has(.ant-checkbox-wrapper) {flex-wrap:nowrap;align-items:center;gap:12px}
+  .ant-form-item:has(.ant-checkbox-wrapper) .ant-form-item-label {flex:0 0 auto;padding:0}
+  @media(max-width:600px){top:18px;padding-bottom:18px}
+}
+@media(max-width:1050px){
+  .spring-banner {padding-left:20px}
+}
+@media(max-width:760px){
+  .spring-wrap {width:94%}
+  main.spring-wrap {padding-top:14px}
+  .spring-banner {height:96px;padding:0 16px;border-radius:14px;background:linear-gradient(90deg,#861528e0,transparent)}
+  .spring-banner h1 {font-size:24px}
+  .spring-banner span {font-size:12px;max-width:52%}
+  .spring-sheet {margin-top:14px;border-radius:14px}
+  .spring-tools {padding:14px;gap:12px}
+  .spring-sheet .spring-btn {font-size:13px;padding:0 10px}
+  .spring-table {
+    thead {display:none}
+    tr {display:grid;grid-template-columns:1fr auto;padding:14px;border-top:1px solid var(--edge);gap:6px}
+    td {border:none;padding:0;grid-column:1}
+    td:last-child {grid-area:1/2;width:auto}
+    td[data-label]::before {content:attr(data-label) ' · ';color:#816f64}
+  }
+}
+@media(prefers-reduced-motion:no-preference){
+ .spring-table tbody tr {animation:spring-in .23s ease-out}
+ @keyframes spring-in {from{opacity:0;transform:translateY(4px)}}
+}

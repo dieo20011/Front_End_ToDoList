@@ -55,8 +55,15 @@ export const apiCallInterceptor = (req: HttpRequest<unknown>, next: HttpHandlerF
       finalize: () => runIf(showLoading, () => globalSpinStore.stop()),
     }),
     catchError((error: HttpErrorResponse, _: Observable<HttpEvent<unknown>>) => {
-      notification.error('Error', error.error);
-      return throwError(() => error.error);
+      if (showApiErrorMessage) {
+        const message = typeof error.error?.errorMessage === 'string'
+          ? error.error.errorMessage
+          : error.status === 0
+            ? 'Cannot reach the server. Please check your connection and try again.'
+            : 'The server is temporarily unavailable. Please try again later.';
+        notification.error('Request failed', message);
+      }
+      return throwError(() => showApiErrorMessage ? error.error : error);
     })
   );
 };

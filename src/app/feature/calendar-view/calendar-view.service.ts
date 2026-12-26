@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { ApiResponse } from '../../../core/models/api/api.model';
 import { environment } from '../../../environments/environment';
+import { IHoliday } from '../holiday/holiday.interface';
 
 @Injectable()
 export class CalendarViewApiService {
@@ -17,6 +18,6 @@ export class CalendarViewApiService {
   }
 
   public getHolidayData(id: number) {
-    return this._http.get<ApiResponse<never>>(this._base + '/api/holiday/all/' + id);
+    return this._http.get<ApiResponse<IHoliday[]>>(this._base + '/api/holiday/all/' + id);
   }
 }

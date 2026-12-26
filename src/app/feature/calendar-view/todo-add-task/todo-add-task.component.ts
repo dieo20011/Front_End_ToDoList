@@ -56,7 +56,7 @@ export class TodoAddTaskComponent implements OnInit {
     private readonly datePipe: DatePipe,
     private readonly _todoApiSvc: TodoTaskApiService,
     @Inject(NZ_MODAL_DATA)
-    public data: { data: CalendarRespone, userId: number }
+    public data: { date?: Date, data: CalendarRespone, userId: number }
   ) {
     this.form = this._fb.group({
       title: new FormControl('', [
@@ -77,7 +77,7 @@ export class TodoAddTaskComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    const today = new Date();
+    const today = this.data.date ?? new Date();
     if (this.data?.data) {
       this.form.patchValue(this.data.data);
     } else {
@@ -87,7 +87,7 @@ export class TodoAddTaskComponent implements OnInit {
 
   formatDate(date: string): string {
     return (
-      this.datePipe.transform(date, "yyyy-MM-dd'T'00:00:00'Z'", 'UTC') ?? ''
+      this.datePipe.transform(date, "yyyy-MM-dd'T'00:00:00'Z'") ?? ''
     );
   }
 

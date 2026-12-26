@@ -1,0 +1,153 @@
+<main class="spring-wrap">
+  <div class="spring-banner"><h1>Báo cáo sprint</h1><span>{{ account()?.identity || 'Kết nối TFS' }} · TMT01Collection</span></div>
+  @if (notice()) { <section role="status" class="spring-sheet spring-tools">{{ notice() }}</section> }
+  @if (error()) {
+    <section class="spring-sheet spring-tools" role="alert">{{ error() }}
+      <button class="spring-btn" (click)="account() && !editing() ? load(true) : connection('get')">Thử lại</button>
+    </section>
+  }
+  @if (editing()) {
+    <section class="spring-sheet">
+      <div class="spring-tools"><h2>{{ account() ? 'Đổi kết nối TFS' : 'Kết nối tài khoản TFS' }}</h2></div>
+      <p>Nhập PAT của bạn tại tfs.tmtco.dev. Cần quyền đọc dự án và Work Items, thêm quyền ghi nếu muốn đổi trạng thái. PAT được mã hóa khi lưu.</p>
+      <form class="spring-tools connect" (ngSubmit)="connection('put')">
+        <label>Tên hiển thị<input nz-input name="display" [(ngModel)]="name" maxlength="100" placeholder="Họ và tên" required /></label>
+        <label>Personal Access Token<input nz-input type="password" autocomplete="new-password" name="pat"
+          [(ngModel)]="pat" maxlength="512" placeholder="Dán PAT của bạn" required /></label>
+        <button type="submit" class="spring-btn primary" [disabled]="loading() || !name.trim() || !pat.trim()">Kết nối TFS</button>
+        @if (account()) { <button type="button" class="spring-btn" (click)="editing.set(false);pat='';name=account()!.name">Hủy</button> }
+      </form>
+    </section>
+  }
+  @if (account(); as user) {
+    <section class="spring-sheet">
+      <div class="spring-tools">
+        <h2>{{ user.name }}</h2>
+        <div class="spring-group">
+          <button class="spring-btn" [disabled]="loading()" (click)="editing.set(true)">Đổi PAT</button>
+          <button class="spring-btn" [disabled]="loading()" (click)="disconnecting.set(true)">Ngắt kết nối</button>
+        </div>
+      </div>
+      @if (!user.projects.length) { <p>Không có dự án nào. Kiểm tra quyền đọc dự án của PAT.</p> }
+      @else {
+        <div class="spring-tools period">
+          <div class="date-field">
+            <label for="project">Dự án</label>
+            <nz-select class="project" nzId="project" nzShowSearch [nzDisabled]="loading()" [ngModel]="project()" (ngModelChange)="selectProject($event)">
+              @for (p of user.projects; track p.id) { <nz-option [nzValue]="p.id" [nzLabel]="p.name" /> }
+            </nz-select>
+          </div>
+          <div class="date-field">
+            <label for="month">Chọn tháng</label>
+            <nz-date-picker nzId="month" nzMode="month" nzFormat="MM/yyyy" [nzAllowClear]="false" [nzDisabled]="loading()"
+              [ngModel]="startDate()" (ngModelChange)="month($event)" />
+          </div>
+          <div class="date-field">
+            <label for="sprint-start">Từ ngày</label>
+            <nz-date-picker nzId="sprint-start" nzFormat="dd/MM/yyyy" [nzAllowClear]="false" [nzDisabled]="loading()"
+              [ngModel]="startDate()" (ngModelChange)="range(dateKey($event),to())" />
+          </div>
+          <div class="date-field">
+            <label for="sprint-end">Đến ngày</label>
+            <nz-date-picker nzId="sprint-end" nzFormat="dd/MM/yyyy" [nzAllowClear]="false" [nzDisabled]="loading()"
+              [ngModel]="endDate()" (ngModelChange)="range(from(),dateKey($event))" />
+          </div>
+          <button class="spring-btn primary" [disabled]="loading() || invalid()" (click)="load(true)">Đồng bộ TFS</button>
+        </div>
+        @if (invalid()) { <p>Ngày bắt đầu phải trước hoặc trùng ngày kết thúc. Chọn tối đa 92 ngày mỗi lần.</p> }
+        @else if (!report() && !loading()) { <p>Bấm Đồng bộ TFS để tải khoảng ngày đã chọn.</p> }
+      }
+    </section>
+  }
+  @if (report(); as data) {
+    <section class="spring-sheet">
+      <div class="spring-tools">
+        <div class="date-field">
+          <label for="iteration">Sprint hiện tại của mục</label>
+          <nz-select nzId="iteration" class="iteration" nzShowSearch [ngModel]="iteration()" (ngModelChange)="iteration.set($event);day.set('')">
+            <nz-option nzValue="" nzLabel="Tất cả sprint" />
+            @for (path of iterations(); track path) { <nz-option [nzValue]="path" [nzLabel]="path" /> }
+          </nz-select>
+        </div>
+        <span>Cập nhật lúc {{ data.updated | date:'HH:mm dd/MM':'+0700' }} · GMT+7</span>
+      </div>
+      <div class="summary">
+        <div>Đã cập nhật<b>{{ edited().length }}</b></div>
+        <div>Task<b>{{ tasks() }}</b></div>
+        <div>Bug<b>{{ edited().length - tasks() }}</b></div>
+        <div>Hiện đã đóng <b>{{ closed() }}</b></div>
+      </div>
+      <div class="spring-tools"><h2>Hoạt động theo ngày</h2><div class="spring-group"><span class="task">Task</span><span class="bug">Bug</span></div></div>
+      <div class="scroll">
+        <div class="chart" [style.min-width.px]="days().length * 49">
+          @for (d of days(); track d.date) {
+            <button (click)="day.set(d.date);filter.set('All')" [attr.aria-pressed]="day() === d.date"
+              [title]="d.date + ' · ' + d.tasks + ' Task · ' + d.bugs + ' Bug'">
+              <strong>{{ d.count }}</strong>
+              <i class="bugs" [style.height.%]="d.bugs * 70 / peak()"></i>
+              <i class="tasks" [style.height.%]="d.tasks * 70 / peak()"></i>
+              <span>{{ d.date | date:'dd/MM' }}</span>
+            </button>
+          }
+        </div>
+      </div>
+      <p>Mỗi mã chỉ tính một lần mỗi ngày bạn cập nhật. Chọn cột để xem chi tiết.</p>
+    </section>
+    <section class="spring-sheet">
+      <div class="spring-tools">
+        <h2>{{ day() ? (day() | date:'dd/MM/yyyy') : 'Khoảng đã chọn' }} · {{ rows().length }} mục</h2>
+        <div class="spring-group">
+          @if (day()) { <button class="spring-btn" (click)="day.set('')">Bỏ chọn ngày</button> }
+          @for (type of ['All','Task','Bug']; track type) {
+            <button class="spring-btn" [class.primary]="filter() === type" (click)="filter.set(type)">{{ type }}</button>
+          }
+        </div>
+      </div>
+      <p>Chỉ đổi trạng thái mục đang giao cho bạn. Sau khi xác nhận, thay đổi sẽ được ghi trực tiếp lên TFS.</p>
+      <table class="spring-table">
+        <thead><tr><th>Công việc</th><th>{{ day() ? 'Lần cập nhật cuối của bạn' : 'Ngày bạn cập nhật' }}</th><th>Hiện tại</th></tr></thead>
+        <tbody>
+          @for (item of rows(); track item.id) {
+            <tr>
+              <td><a [href]="'https://tfs.tmtco.dev/TMT01Collection/' + project() + '/_workitems/edit/'+item.id" target="_blank" rel="noreferrer">
+                <b [class.bug]="item.type === 'Bug'" [class.task]="item.type === 'Task'">{{ item.type }} #{{ item.id }}</b> {{ item.title }}
+              </a></td>
+              <td data-label="Cập nhật">{{ activity(item) }}</td>
+              <td data-label="Hiện tại">
+                <label class="sr-only" [for]="'state-'+item.id">Trạng thái #{{ item.id }}</label>
+                <nz-select [nzId]="'state-'+item.id" [attr.data-state]="item.state"
+                  [nzDisabled]="!item.assignedToOwner || loading() || !!error()"
+                  [ngModel]="pending()?.item === item ? pending()?.state : item.state"
+                  (ngModelChange)="pending.set({item, state: $event})">
+                  @if (!states.includes(item.state)) {
+                    <nz-option [nzValue]="item.state" [nzLabel]="item.state" nzDisabled />
+                  }
+                  @for (state of states; track state) {
+                    <nz-option [nzValue]="state" [nzLabel]="state" />
+                  }
+                </nz-select>
+                @if (!item.assignedToOwner) {
+                  <small>Chỉ xem · Không giao cho bạn</small>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+      @if (!rows().length) { <div class="spring-empty">Không có cập nhật phù hợp.</div> }
+    </section>
+  }
+  <nz-modal [nzVisible]="!!pending()" nzTitle="Đổi trạng thái trên TFS?" nzClassName="spring-dialog"
+    nzOkText="Cập nhật" nzCancelText="Hủy" (nzOnCancel)="pending.set(null)" (nzOnOk)="update()">
+    <ng-container *nzModalContent>
+      @if (pending(); as change) {
+        <div>{{ change.item.type }} #{{ change.item.id }} · {{ change.item.title }}</div>
+        <strong>{{ change.item.state }} → {{ change.state }}</strong>
+      }
+    </ng-container>
+  </nz-modal>
+  <nz-modal [nzVisible]="disconnecting()" nzTitle="Ngắt kết nối TFS?" nzClassName="spring-dialog"
+    nzOkText="Ngắt kết nối" nzCancelText="Hủy" (nzOnCancel)="disconnecting.set(false)" (nzOnOk)="connection('delete')">
+    <ng-container *nzModalContent>Ứng dụng sẽ quên PAT của bạn. Các công việc trên TFS vẫn được giữ nguyên.</ng-container>
+  </nz-modal>
+</main>

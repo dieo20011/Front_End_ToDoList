@@ -1,94 +1,51 @@
-<div class="bg-white p-4  px-6 mt-4">
-  <div class="mt-4 flex justify-between items-center">
-    <h1 class="text-xl font-extrabold">Holiday information</h1>
-    <button nz-button nzType="primary" (click)="onAddHoliday()">
-        <i nz-icon nzType="plus" nzTheme="outline"></i>
-        Add holiday
-      </button>
+<main class="spring-wrap">
+  <div class="spring-banner">
+    <h1>Holidays</h1>
+    <span>Special dates &amp; annual traditions</span>
   </div>
-  <div class="mt-2">
-    <nz-input-group nzSearch [nzAddOnAfter]="suffixIconButton">
-        <input type="text" nz-input placeholder="Holiday name" [(ngModel)]="keyword" (keyup.enter)="getHolidayData()"/>
-      </nz-input-group>
-      <ng-template #suffixIconButton>
-        <button nz-button nzType="primary" nzSearch aria-label="Search"><nz-icon nzType="search" (click)="getHolidayData()"/></button>
-      </ng-template>
-  </div>
- <div class="mt-5">
-    <nz-table
-    [nzData]="dataSource"
-    [nzTotal]="tableConfig.totalRecords"
-    appNzTableDefaultSetting
-    [nzScroll]="{ x: '1200px' }"
-    nzSize="small"
-    [nzPageSizeOptions]="pageSizeOptions"
-    [nzShowPagination]="true"
-    [nzShowTotal]="totalTpl"
-    [(nzPageIndex)]="tableConfig.pageIndex"
-    [(nzPageSize)]="tableConfig.pageSize"
-    (nzPageIndexChange)="onChangePageIndex($event)"
-    (nzPageSizeChange)="onPageSizeChange($event)"
-    [nzFrontPagination]="false"
-  >
-    <ng-template #totalTpl let-total let-range="range">
-      <span>{{ range[0] }} - {{ range[1] }} of {{ total }} {{ "holidays" }}</span>
-    </ng-template>
-    <thead>
-      <tr>
-        <th nzWidth="15%" id="title">
-          {{ "Holiday name" }}
-        </th>
-        <th nzWidth="15%" id="fromDate">
-          {{ "Start date" }}
-        </th>
-        <th nzWidth="15%" id="toDate">
-          {{ "End date" }}
-        </th>
-        <th nzWidth="38%" id="description">
-          {{ "Description" }}
-        </th>
-        <th nzWidth="10%" id="status" class="text-center">
-          {{ "Annual holiday" }}
-        </th>
-        <th class="tw-max-w-[150px] text-center" id="action"></th>
-      </tr>
-    </thead>
-    <tbody>
-      @for (holiday of dataSource; track holiday.id) {
-      <tr class="cursor-pointer" (click)="openEditTask(holiday)">
-        <td>{{ holiday.name }}</td>
-        <td>
-          {{ holiday.fromDate | date : "dd/MM/yyyy" }}
-        </td>
-        <td>
-          {{ holiday.toDate | date : "dd/MM/yyyy" }}
-        </td>
-        <td>
-          <app-read-more [value]="holiday.description" [length]="100"></app-read-more>
-        </td>
-        <td class="text-center">
-          <input
-            type="checkbox"
-            class="cursor-pointer w-[20px] h-[20px]"
-            [checked]="holiday.isAnnualHoliday"
-            (change)="onChangeAnnualHoliday(holiday, $event)"
-            (click)="$event.stopPropagation()"
-          />
-        </td>
-        <td class="flex justify-center">
-          <button
-            nz-button
-            nzType="primary"
-            nzDanger
-            (click)="deleteTask(holiday.id, $event)"
-          >
-            Delete
-          </button>
-        </td>
-      </tr>
-      }
-    </tbody>
-  </nz-table>
- </div>
-  
-</div>
+  <section class="spring-sheet">
+    <div class="spring-tools">
+      <h2>My holidays <small>{{ tableConfig.totalRecords }}</small></h2>
+      <div class="spring-group">
+        <form (ngSubmit)="onChangePageIndex(1)">
+          <button aria-label="Search"><i nz-icon nzType="search"></i></button>
+          <input type="search" name="keyword" aria-label="Holiday name" placeholder="Search holidays" [(ngModel)]="keyword" (input)="!keyword && onChangePageIndex(1)">
+        </form>
+        <button class="spring-btn primary" (click)="onAddHoliday()"><i nz-icon nzType="plus"></i>Add holiday</button>
+      </div>
+    </div>
+    @if (dataSource.length) {
+      <table class="spring-table">
+        <thead><tr><th>Holiday</th><th>Start date</th><th>End date</th><th>Description</th><th>Annual</th><th></th></tr></thead>
+        <tbody>
+          @for (holiday of dataSource; track holiday.id) {
+            <tr>
+              <td><button class="entry" (click)="openEditTask(holiday)">{{ holiday.name }}</button></td>
+              <td data-label="Start">{{ holiday.fromDate | date:'dd MMM yyyy' }}</td>
+              <td data-label="End">{{ holiday.toDate | date:'dd MMM yyyy' }}</td>
+              <td><app-read-more [value]="holiday.description" [length]="100"/></td>
+              <td data-label="Annual"><input type="checkbox" [attr.aria-label]="'Annual holiday '+holiday.name" [checked]="holiday.isAnnualHoliday" (change)="onChangeAnnualHoliday(holiday,$event)"></td>
+              <td><button class="remove" [attr.aria-label]="'Delete '+holiday.name" (click)="deleteTask(holiday.id,$event)"><i nz-icon nzType="delete"></i></button></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    } @else {
+      <div class="spring-empty">
+        <i nz-icon nzType="gift"></i>
+        <h3>{{ keyword ? 'No matching holidays' : 'No holidays yet' }}</h3>
+        {{ keyword ? 'Try a different name.' : 'Add a holiday to see it on your calendar.' }}
+      </div>
+    }
+    @if (tableConfig.totalRecords > 10 || tableConfig.pageIndex > 1) {
+      <div class="spring-group pages">
+        <select class="spring-btn" aria-label="Page size" [ngModel]="tableConfig.pageSize" (ngModelChange)="onPageSizeChange($event)">
+          @for (n of pageSizeOptions; track n) { <option [ngValue]="n">{{ n }} per page</option> }
+        </select>
+        <button class="spring-btn" [disabled]="tableConfig.pageIndex === 1" (click)="onChangePageIndex(tableConfig.pageIndex-1)">Previous</button>
+        {{ tableConfig.pageIndex }}
+        <button class="spring-btn" [disabled]="tableConfig.pageIndex*tableConfig.pageSize >= tableConfig.totalRecords" (click)="onChangePageIndex(tableConfig.pageIndex+1)">Next</button>
+      </div>
+    }
+  </section>
+</main>

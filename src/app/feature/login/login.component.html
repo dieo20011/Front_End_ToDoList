@@ -1,106 +1,35 @@
-<div class="login-container">
-  <div class="login-form">
-    <h2 class="text-2xl font-bold text-center mb-4">🐼 🦆 Login</h2>
-
-    <form [formGroup]="loginForm">
-      <!-- Email input -->
-      <nz-form-item class="margin-0">
-        <nz-form-control [nzErrorTip]="usernameValueTpl">
-          <nz-form-label
-            nzSpan="6"
-            [nzFor]="'username'"
-            nzRequired
-            class="font-medium"
-            >Username</nz-form-label
-          >
-          <input
-            nz-input
-            formControlName="username"
-            id="username"
-            placeholder="Enter your username"
-            [ngClass]="{ 'input-focus': emailFocused }"
-            (focus)="onFocusEmail()"
-            (blur)="onBlurEmail()"
-          />
-          <ng-template #usernameValueTpl let-control>
-            <ng-container *ngIf="control?.hasError('required')">
-              <p>Email is required</p>
-            </ng-container>
-            <ng-container *ngIf="control?.hasError('whitespace')">
-              <p>Please enter a valid username</p>
-            </ng-container>
-          </ng-template>
-        </nz-form-control>
-      </nz-form-item>
-
-      <!-- Password input -->
-      <nz-form-item class="margin-0">
-        <nz-form-control [nzErrorTip]="passwordValueTpl">
-          <nz-form-label
-            nzSpan="6"
-            [nzFor]="'password'"
-            nzRequired
-            class="font-medium"
-            >Password</nz-form-label
-          >
-          <nz-input-group [nzSuffix]="suffixNewPasswordTemplate">
-            <input
-              nz-input
-              formControlName="password"
-              id="password"
-              [type]="!isNewPasswordVisible ? 'text' : 'password'"
-              type="password"
-              class="no-border-input"
-              placeholder="Enter your password"
-              [ngClass]="{ 'input-focus': passwordFocused }"
-              (focus)="onFocusPassword()"
-              (blur)="onBlurPassword()"
-            />
-            <ng-template #passwordValueTpl let-control>
-              <ng-container *ngIf="control?.hasError('required')">
-                <p>Password is required</p>
-              </ng-container>
-            </ng-template>
-            <ng-template #suffixNewPasswordTemplate>
-              <i
-                nz-icon
-                [nzType]="isNewPasswordVisible ? 'eye-invisible' : 'eye'"
-                (click)="isNewPasswordVisible = !isNewPasswordVisible"
-              ></i>
-            </ng-template>
-          </nz-input-group>
-        </nz-form-control>
-      </nz-form-item>
-
-      <nz-form-item class="mt-2">
-        <nz-form-control>
-          <p
-            [routerLink]="'/sign-up'"
-            class="text-blue-500 underline cursor-pointer"
-          >
-            Don't have account yet ? Sign up here
-          </p>
-        </nz-form-control>
-      </nz-form-item>
-
-      <!-- Submit button -->
-      <!-- <button
-        nz-button
-        [nzType]="'primary'"
-        (click)="loginWithDisCord()"
-        class="w-full mt-3 pb-2"
-      >
-        Login with Discord
-      </button> -->
-      <button
-        nz-button
-        [nzType]="'primary'"
-        (click)="login()"
-        class="w-full mt-3 pb-2"
-        [disabled]="loginForm.invalid"
-      >
-        Login
+<main class="auth-page" [class.dark]="darkTheme">
+  <app-auth-visual aria-hidden="true"/>
+  <section class="form-panel">
+    <div class="topbar">
+      <div class="brand"><svg viewBox="-20 -20 40 40" width="35" aria-hidden="true">
+      <ellipse cy="-9" rx="7" ry="10" fill="#ca3037" transform="rotate(0)"/>
+      <ellipse cy="-9" rx="7" ry="10" fill="#ca3037" transform="rotate(72)"/>
+      <ellipse cy="-9" rx="7" ry="10" fill="#ca3037" transform="rotate(144)"/>
+      <ellipse cy="-9" rx="7" ry="10" fill="#ca3037" transform="rotate(216)"/>
+      <ellipse cy="-9" rx="7" ry="10" fill="#ca3037" transform="rotate(288)"/>
+      <circle r="5" fill="#ffce6a"/>
+    </svg>Panda</div>
+      <button class="theme-toggle" type="button" (click)="toggleTheme()" [attr.aria-label]="darkTheme ? 'Switch to light theme' : 'Switch to dark theme'">
+        <i nz-icon [nzType]="darkTheme ? 'sun' : 'moon'"></i>
       </button>
+    </div>
+    <h1>Welcome back</h1>
+    <p>Sign in to your personal calendar.</p>
+    <form [formGroup]="loginForm" (ngSubmit)="login()">
+      <div class="field">
+        <label for="username">Username</label>
+        <input id="username" formControlName="username" placeholder="Enter your username" autocomplete="username">
+        <small class="error" *ngIf="loginForm.get('username')?.touched && loginForm.get('username')?.invalid">Please enter your username.</small>
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <div class="password-wrap"><input id="password" formControlName="password" [type]="isNewPasswordVisible ? 'password' : 'text'" autocomplete="current-password" placeholder="Enter your password"><button type="button" class="show-password" (click)="isNewPasswordVisible = !isNewPasswordVisible" [attr.aria-label]="isNewPasswordVisible ? 'Show password' : 'Hide password'">{{ isNewPasswordVisible ? 'Show' : 'Hide' }}</button></div>
+        <small class="error" *ngIf="loginForm.get('password')?.touched && loginForm.get('password')?.invalid">Please enter your password.</small>
+      </div>
+      <button class="submit-button" type="submit" [disabled]="loginForm.invalid">Sign in <span>&#8594;</span></button>
     </form>
-  </div>
-</div>
+    <p class="switch-link">Don't have an account? <a routerLink="/sign-up">Create an account </a></p>
+  </section>
+  <app-holiday-gifts/>
+</main>

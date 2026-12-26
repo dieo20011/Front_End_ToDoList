@@ -18,7 +18,6 @@ This Angular project uses different environment configurations for development a
        production: true,
        DOMAIN: 'https://todolist-angular-tau.vercel.app',
        API_DOMAIN: 'https://todolist-fs.onrender.com',
-       API_NEW_KEY: 'b810a73fabed4ec187bff9e8165571cd',
    };
    ```
 

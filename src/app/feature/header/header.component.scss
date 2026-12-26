@@ -1,5 +1,19 @@
-
-::ng-deep .ant-tabs-nav-more {
-    display: none !important;
-  }
-  
+header {background:#fffefa;border-bottom:1px solid #ede5da}
+.bar, a, nav, button {display:flex;align-items:center;gap:9px}
+.bar {min-height:76px;justify-content:space-between}
+.wordmark {font-size:24px;font-weight:750;letter-spacing:-1px;color:#3d2423}
+nav a,button {font-size:14px;font-weight:600;color:#665958;white-space:nowrap}
+nav a {padding:11px 17px;border-radius:12px;transition:background .2s}
+nav a:hover,.chosen {color:#b4262d;background:#fcece7}
+nav i {font-size:17px}
+button {cursor:pointer}
+button span {max-width:15vw;overflow:hidden;text-overflow:ellipsis}
+button i {font-size:11px}
+b,img {width:36px;height:36px;object-fit:cover;border-radius:50%;display:grid;place-items:center;color:#8f2b24;background:#ffe6bd}
+@media(max-width:1040px){
+ .bar {flex-wrap:wrap;padding:12px 0}
+ nav {order:3;width:100%;overflow:auto;gap:4px}
+ nav a {flex:auto;justify-content:center;padding:10px 8px;font-size:13px;gap:5px}
+ button span {max-width:35vw}
+}
+@media(max-width:530px){nav i{display:none} nav a{font-size:12px;padding-inline:4px}}

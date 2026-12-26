@@ -1,0 +1,52 @@
+:host {display:block}
+.auth-page {
+  --paper:#fffcf5; --ink:#382122; --muted:#775f59; --line:#e6d9cc; --field:white; --accent:#ae202e;
+  position:relative;isolation:isolate;min-height:100dvh;padding:44px 20px;
+  display:grid;place-items:center;background:linear-gradient(#a1152a,#d73931 42%,#ff9c5a 78%);
+  color:var(--ink);font:15px/1.5 'Segoe UI',system-ui,sans-serif;
+}
+.auth-page.dark {
+  --paper:#301e24; --ink:#fff5e6; --muted:#d7bfb8; --line:#634048; --field:#40262e; --accent:#ffb794;
+  color-scheme:dark;background:linear-gradient(#21162d,#5e1930 44%,#b72a37 80%);
+  app-auth-visual {filter:brightness(.78)}
+}
+.form-panel {
+  width:min(100%,448px);padding:34px 40px 36px;border-radius:24px;
+  background:var(--paper);box-shadow:0 22px 65px #53051552,inset 0 0 0 1px #f8c17d66;
+}
+.topbar,.brand,.submit-button {display:flex;align-items:center}
+.topbar {justify-content:space-between;margin-bottom:28px}
+.brand {gap:8px;font-size:23px;font-weight:750;letter-spacing:-1px}
+button {cursor:pointer}
+.theme-toggle {display:grid;place-items:center;width:40px;height:40px;border-radius:50%;color:var(--ink);border:1px solid var(--line);font-size:18px}
+.theme-toggle:hover {color:var(--accent)}
+h1 {font:700 32px/1.2 'Segoe UI',sans-serif;color:inherit;margin:0 0 7px;letter-spacing:-1px}
+p {color:var(--muted)}
+form {margin-top:24px}
+.field {margin-top:16px}
+label {display:block;margin-bottom:7px;font-size:14px;font-weight:600}
+input {width:100%;height:48px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--field);font-size:16px}
+input:focus {outline:2px solid #d448434d;border-color:#d44843}
+input::placeholder {color:var(--muted);opacity:.76;font-size:14px}
+.password-wrap {position:relative}
+.password-wrap input {padding-right:70px}
+.show-password {position:absolute;right:0;height:100%;padding:0 14px;font-size:13px}
+.error {color:var(--accent);display:block;margin-top:4px}
+.show-password,a {font-weight:650;color:var(--accent)}
+.submit-button {
+  width:100%;height:50px;justify-content:center;gap:12px;margin-top:24px;
+  border-radius:11px;background:#b6242d;color:white;font-weight:650;
+  span {font-size:21px}
+  &:hover:enabled {background:#991e27}
+  &:disabled {opacity:.72;cursor:not-allowed}
+}
+.switch-link {text-align:center;font-size:14px;margin-top:22px}
+a:hover {text-decoration:underline}
+@media(max-width:850px) {
+  .auth-page {padding:112px 16px 20px;align-content:center;gap:22px}
+  .form-panel {padding:24px}
+  h1 {font-size:27px}
+  .topbar {margin-bottom:18px}
+  .switch-link {font-size:13px}
+}
+@media(max-width:380px){.form-panel{padding:20px}}

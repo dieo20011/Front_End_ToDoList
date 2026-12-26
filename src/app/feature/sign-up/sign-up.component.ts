@@ -1,3 +1,5 @@
+import { HolidayGiftsComponent } from '../holiday-gifts/holiday-gifts.component';
+import { AuthVisualComponent } from '../auth-visual/auth-visual.component';
 import { Component } from '@angular/core';
 import {
   FormGroup,
@@ -21,6 +23,8 @@ import { NzIconModule } from 'ng-zorro-antd/icon';
   standalone: true,
   imports: [
     CommonModule,
+    AuthVisualComponent,
+    HolidayGiftsComponent,
     ReactiveFormsModule,
     NzInputModule,
     NzButtonModule,
@@ -33,6 +37,12 @@ import { NzIconModule } from 'ng-zorro-antd/icon';
   styleUrl: './sign-up.component.scss',
 })
 export class SignUpComponent {
+  darkTheme = localStorage.getItem('auth-theme') === 'dark' || (!localStorage.getItem('auth-theme') && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  toggleTheme(): void {
+    this.darkTheme = !this.darkTheme;
+    localStorage.setItem('auth-theme', this.darkTheme ? 'dark' : 'light');
+  }
+
   signupForm!: FormGroup;
   usernameFocused = false;
   emailFocused = false;
@@ -71,9 +81,7 @@ export class SignUpComponent {
           this._notification.success('Sign up success !!! Welcome', '');
         }
       },
-      complete: () => {
-        
-      }
+      error: () => { /* The interceptor displays the error message. */ }
     })
   }
 

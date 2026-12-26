@@ -70,7 +70,7 @@ export class HolidayAddOrUpdateComponent {
   formatDate(date: string): string {
     if(!date) return '';
     return (
-      this.datePipe.transform(date, "yyyy-MM-dd'T'00:00:00'Z'", 'UTC') ?? ''
+      this.datePipe.transform(date, "yyyy-MM-dd'T'00:00:00'Z'") ?? ''
     );
   }
 

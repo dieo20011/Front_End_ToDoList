@@ -1,3 +1,8 @@
-::ng-deep th.text-center, ::ng-deep td.text-center {
-  text-align: center !important;
-}
+small {background:#f9eee3;color:#904330;font:600 13px system-ui;border-radius:20px;padding:3px 10px;vertical-align:middle}
+form {height:40px;display:flex;border-radius:10px;border:1px solid #e8e0d8;align-items:center;min-width:0;flex:1}
+form button {padding:10px;color:#886e62}
+input[type=search] {width:100%;min-width:0;padding-right:8px}
+input[type=checkbox] {width:18px;height:18px;accent-color:var(--red);cursor:pointer;vertical-align:middle}
+.pages {justify-content:flex-end;padding:16px}
+.spring-empty {border-top:1px solid var(--edge)}
+@media(max-width:760px){.spring-tools .spring-group {width:100%}}

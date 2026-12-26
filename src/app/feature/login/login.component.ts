@@ -1,3 +1,5 @@
+import { HolidayGiftsComponent } from '../holiday-gifts/holiday-gifts.component';
+import { AuthVisualComponent } from '../auth-visual/auth-visual.component';
 import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
 import {
@@ -22,6 +24,8 @@ import { NzIconModule } from 'ng-zorro-antd/icon';
   standalone: true,
   imports: [
     CommonModule,
+    AuthVisualComponent,
+    HolidayGiftsComponent,
     ReactiveFormsModule,
     NzInputModule,
     NzButtonModule,
@@ -34,6 +38,12 @@ import { NzIconModule } from 'ng-zorro-antd/icon';
   styleUrl: './login.component.scss',
 })
 export class LoginComponent {
+  darkTheme = localStorage.getItem('auth-theme') === 'dark' || (!localStorage.getItem('auth-theme') && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  toggleTheme(): void {
+    this.darkTheme = !this.darkTheme;
+    localStorage.setItem('auth-theme', this.darkTheme ? 'dark' : 'light');
+  }
+
   loginForm!: FormGroup;
   isNewPasswordVisible = true;
   emailFocused = false;
@@ -66,9 +76,7 @@ export class LoginComponent {
           this._notification.success('Sign in success !!! Welcome', '');
         }
       },
-      complete: () => {
-        
-      }
+      error: () => { /* The interceptor displays the error message. */ }
     })
   }
 

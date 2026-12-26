@@ -1,349 +1,76 @@
-<div class="w-full pt-2 relative z-10">
-  <div class="w-full h-full px-5">
-    <div class="max-w-4xl xl:max-w-full bg-white rounded-xl p-6 h-full pb-4">
-      <div class="px-10 flex justify-end py-2">
-        <nz-select
-          [nzMaxTagCount]="3"
-          class="w-[210px]"
-          [(ngModel)]="viewDataType"
-          [nzPlaceHolder]="'View type'"
-          (ngModelChange)="changeViewDataType($event)"
-        >
-          <nz-option
-            *ngFor="let leave of viewLeaveTypeList"
-            [nzLabel]="leave.label"
-            [nzValue]="leave.value"
-          ></nz-option>
-        </nz-select>
+<main class="spring-wrap">
+  <div class="spring-banner">
+    <h1>My calendar</h1>
+    <span>{{ today | date:'EEEE, d MMMM yyyy' }}</span>
+  </div>
+  <section class="spring-sheet">
+    <div class="spring-tools">
+      <div class="spring-group period">
+        @if (viewCalendarType !== 1) {
+          <h2>{{ viewCalendarType === 3 ? monthTitle : (weekDays[0].date | date:'d MMM') + ' – ' + (weekDays[6].date | date:'d MMM y') }}</h2>
+          <button class="spring-btn square" aria-label="Previous" (click)="changeDate('decrease')"><i nz-icon nzType="left"></i></button>
+          <button class="spring-btn square" aria-label="Next" (click)="changeDate('increase')"><i nz-icon nzType="right"></i></button>
+          <button class="spring-btn" (click)="goToday()">Today</button>
+        } @else { <h2>Tasks ({{ dataSource.length }})</h2> }
       </div>
-      <div class="w-full px-10 py-2 h-auto">
-        <ng-container *ngIf="viewDataType === 1">
-          <div
-          class="flex flex-col md:flex-row gap-4 items-center justify-between mb-5"
-        >
-          <div class="flex items-center gap-4 bg-white p-2 rounded-full">
-            <h5 class="text-xl leading-8 font-bold text-indigo-600 margin-b-0">
-              {{ monthTitle }}
-              {{ viewCalendarType === 2 ? "- " + weekTitle : "" }}
-            </h5>
-            <div class="flex items-center">
-              <button
-                class="text-indigo-600 p-1 rounded transition-all duration-300 hover:text-black hover:bg-indigo-600 cursor-pointer"
-                (click)="changeDate('decrease')"
-              >
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  width="16"
-                  height="16"
-                  viewBox="0 0 16 16"
-                  fill="none"
-                >
-                  <path
-                    d="M10.0002 11.9999L6 7.99971L10.0025 3.99719"
-                    stroke="currentcolor"
-                    stroke-width="1.3"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                  ></path>
-                </svg>
-              </button>
-              <button
-                class="text-indigo-600 p-1 rounded transition-all duration-300 hover:text-black hover:bg-indigo-600 cursor-pointer"
-                (click)="changeDate('increase')"
-              >
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  width="16"
-                  height="16"
-                  viewBox="0 0 16 16"
-                  fill="none"
-                >
-                  <path
-                    d="M6.00236 3.99707L10.0025 7.99723L6 11.9998"
-                    stroke="currentcolor"
-                    stroke-width="1.3"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                  ></path>
-                </svg>
-              </button>
-            </div>
-            <button nz-button nzType="primary" (click)="openAddTask()">
-              Add task
-            </button>
-            <nz-select
-            class="w-[210px]"
-            [(ngModel)]="statusToDo"
-            [nzPlaceHolder]="'View type'"
-            (ngModelChange)="getAllToDoListData()"
-          >
-            <nz-option
-              *ngFor="let status of ToDoStatusList"
-              [nzLabel]="status.label"
-              [nzValue]="status.value"
-            ></nz-option>
-          </nz-select>
-          </div>
-          <div class="flex items-center rounded-md p-1 bg-indigo-50 gap-px">
-            <button
-              class="calendar-btn cursor-pointer text-white border-outline-none py-2.5 px-5 rounded-md text-sm font-bold transition-all duration-300"
-              [ngClass]="{
-                'bg-indigo-600 text-white': viewCalendarType === 2,
-                'bg-indigo-50 text-indigo-600': viewCalendarType !== 2
-              }"
-              (click)="viewCalendarType = 2"
-            >
-              Week
-            </button>
-            <button
-              class="calendar-btn cursor-pointer text-white border-outline-none py-2.5 px-5 rounded-md text-sm font-bold transition-all duration-300"
-              [ngClass]="{
-                'bg-indigo-600 text-white': viewCalendarType === 3,
-                'bg-indigo-50 text-indigo-600': viewCalendarType !== 3
-              }"
-              (click)="viewCalendarType = 3"
-            >
-              Month
-            </button>
-          </div>
+      <div class="spring-group actions">
+        <select class="spring-btn" aria-label="Filter status" [(ngModel)]="statusToDo" (ngModelChange)="getAllToDoListData()">
+          @for (status of ToDoStatusList; track status.value) {
+            <option [ngValue]="status.value">{{ status.label }}</option>
+          }
+        </select>
+        <div class="modes">
+          @for (mode of ['Month','Week','List']; track mode; let i = $index) {
+            <button [attr.aria-pressed]="viewCalendarType === 3-i" (click)="viewCalendarType = 3-i">{{ mode }}</button>
+          }
         </div>
-          <div
-            class="border-indigo rounded-tl-xl rounded-tr-xl min-h-20 h-auto overflow-x-auto slim-scrollbar"
-          >
-            <div class="min-w-[1200px]">
-              <div
-                class="grid grid-cols-7 rounded-t-3xl border-b-indigo"
-                *ngIf="viewCalendarType !== 1"
-              >
-                <div
-                  *ngFor="let day of weeks; let i = index"
-                  [ngClass]="{
-                    'py-3.5 border-r border-indigo bg-indigo-50 flex items-center justify-center text-sm font-semibold text-indigo-600': true,
-                    'rounded-tl-xl': i === 0,
-                    'rounded-tr-xl': i === 6
-                  }"
-                >
-                  {{ day }}
-                </div>
-              </div>
-
-              <!-- View Week -->
-              <div
-                *ngIf="viewCalendarType === 2"
-                class="grid grid-cols-7 rounded-b-xl"
-              >
-                <ng-container *ngFor="let day of getWeekDays(currentDate)">
-                  <div
-                    class="flex h-auto min-w-[180px] min-h-[100px] p-3.5 bg-white border-r border-b border-indigo transition-all duration-300 hover:bg-indigo-50 cursor-pointer"
-                  >
-                    <span
-                      class="text-sm font-semibold text-gray-900 max-w-[15px] w-[15px]"
-                      >{{ day.date.getDate() }}</span
-                    >
-                    <div class="flex flex-col w-full">
-                      <ng-container
-                        *ngFor="let event of getEventsForDay(day.date)"
-                      >
-                        <div
-                          class="h-auto mt-2 px-1 border-gray-200 transition-all"
-                        >
-                          <div class="rounded p-1.5 flex items-center">
-                            @if (!event.isHoliday) {
-                            <div
-                              [ngClass]="{
-                                'pending text-yellow-600 bg-yellow-100 ':
-                                  event.status === ToDoStatus.Pending,
-                                'progress text-blue-600 bg-blue-200 ':
-                                  event.status === ToDoStatus.InProgress,
-                                'done text-green-600 bg-green-200 ':
-                                  event.status === ToDoStatus.Done,
-                                'recurring text-white bg-red-500 ':
-                                  event.status === ToDoStatus.RecurringTask
-                              }"
-                              class="rounded w-full p-1.5 py-2 text-[14px] font-semibold margin-b-0 ml-[8px] flex relative cursor-pointer"
-                              (click)="event?.id ? openEditTask(event) : ''"
-                            >
-                              <p class="pr-[2px]">
-                                {{ event.title }}
-                              </p>
-                              <div
-                                class="text-red-500 absolute right-[4px] top-0"
-                              >
-                                <p
-                                  class="text-[14px] cursor-pointer font-bold"
-                                  (click)="deleteTask(event.id, $event)"
-                                >
-                                  x
-                                </p>
-                              </div>
-                            </div>
-                            } @else {
-                              <p
-                              [ngClass]="{
-                                'bg-[#e75480] border-red-holiday text-[#f8f9fa]': !event.isWeekend,
-                                'text-purple-600 bg-purple-200 holiday': event.isWeekend
-                              }"
-                                class="rounded w-full p-1.5 text-[14px] font-semibold margin-b-0"
-                              >
-                                {{ event.title }}
-                              </p>
-                            }
-                          </div>
-                        </div>
-                      </ng-container>
-                    </div>
-                  </div>
-                </ng-container>
-              </div>
-
-              <!-- View Month -->
-              <div
-                class="grid grid-cols-7 rounded-b-xl h-auto"
-                *ngIf="viewCalendarType === 3"
-              >
-                <div
-                  *ngFor="let day of days"
-                  [ngClass]="{
-                    'bg-gray-200': day.isOtherMonth,
-                    'bg-white': !day.isOtherMonth
-                  }"
-                  class="flex h-auto min-h-[100px] p-1.5 border-r border-b border-indigo transition-all duration-300 hover:bg-indigo-50"
-                >
-                  <span
-                    class="text-sm font-semibold text-gray-900 max-w-[15px] w-[15px]"
-                    >{{ day.date.getDate() }}</span
-                  >
-
-                  <div class="flex flex-col w-full">
-                    <ng-container
-                      *ngFor="let event of getEventsForDay(day.date)"
-                    >
-                      <div
-                        class="h-auto mt-2 px-1 border-gray-200 transition-all"
-                      >
-                        <div class="rounded p-1.5 flex items-center">
-                          @if (!event.isHoliday) {
-                          <div
-                            [ngClass]="{
-                              'pending text-yellow-600 bg-yellow-100 ':
-                                event.status === ToDoStatus.Pending,
-                              'progress text-blue-600 bg-blue-200 ':
-                                event.status === ToDoStatus.InProgress,
-                              'done text-green-600 bg-green-200 ':
-                                event.status === ToDoStatus.Done,
-                              'recurring text-white bg-red-500 ':
-                                event.status === ToDoStatus.RecurringTask
-                            }"
-                            class="rounded w-full p-1.5 pr-2 text-[14px] font-semibold margin-b-0 ml-[8px] flex relative cursor-pointer"
-                            (click)="event?.id ? openEditTask(event) : ''"
-                          >
-                            <p class="pr-[4px]">
-                              {{ event.title }}
-                            </p>
-                            <div
-                              class="text-red-500 absolute right-[4px] top-0"
-                            >
-                              <p
-                                class="text-[16px] cursor-pointer font-bold"
-                                (click)="deleteTask(event.id, $event)"
-                              >
-                                x
-                              </p>
-                            </div>
-                          </div>
-                          } @else {
-                          <p
-                          [ngClass]="{
-                            'bg-[#e75480] border-red-holiday text-[#f8f9fa]': !event.isWeekend,
-                            'text-purple-600 bg-purple-200 holiday': event.isWeekend
-                          }"
-                            class="rounded w-full p-1.5 text-[14px] font-semibold margin-b-0"
-                          >
-                            {{ event.title }}
-                          </p>
-                          }
-                        </div>
-                      </div>
-                    </ng-container>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </ng-container>
-        <ng-container *ngIf="viewDataType === 0">
-          <div>
-            <h1 class="text-xl font-extrabold">Task list information</h1>
-          </div>
-          <nz-table
-            [nzData]="dataSource"
-            nzOuterBordered
-            nzBordered
-            [nzScroll]="{ x: '1200px' }"
-            [nzFrontPagination]="false"
-            nzSize="small"
-            [nzShowTotal]="totalTpl"
-          >
-            <ng-template #totalTpl let-total let-range="range">
-              <span
-                >{{ range[0] }} - {{ range[1] }} of {{ total }}
-                {{ "tasks" }}</span
-              >
-            </ng-template>
-            <thead>
-              <tr>
-                <th nzWidth="15%" id="date">
-                  {{ "Task execution date" }}
-                </th>
-                <th nzWidth="30%" id="title">
-                  {{ "Task title" }}
-                </th>
-                <th
-                  nzWidth="38%"
-                  id="description"
-                >
-                  {{ "Task description" }}
-                </th>
-                <th nzWidth="10%" id="status">
-                  {{ "Task status" }}
-                </th>
-                <th class="tw-max-w-[150px]" id="action"></th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (calendar of dataSource; track calendar.id) {
-              <tr
-                class="cursor-pointer"
-                [ngClass]="{
-                  'text-green-700': calendar.status === ToDoStatus.Pending,
-                  'text-blue-500': calendar.status === ToDoStatus.InProgress,
-                  'text-red-500': calendar.status === ToDoStatus.Done,
-                  'text-white bg-red-500': calendar.status === ToDoStatus.RecurringTask
-                }"
-                (click)="openEditTask(calendar)"
-              >
-                <td>{{ calendar.fromDate| date : "dd/MM/yyyy" }}</td>
-                <td>
-                  {{ calendar.title }}
-                </td>
-                <td (click)="click($event)"><app-read-more (click)="click($event)" [value]="calendar.description" [length]="100"></app-read-more></td>
-                <td>{{ getStatusTask(calendar.status) }}</td>
-                <td>
-                  <button
-                    nz-button
-                    nzType="primary"
-                    nzDanger
-                    (click)="deleteTask(calendar.id, $event)"
-                  >
-                    Delete
-                  </button>
-                </td>
-              </tr>
-              }
-            </tbody>
-          </nz-table>
-        </ng-container>
+        <button class="spring-btn primary" (click)="openAddTask()"><i nz-icon nzType="plus"></i>Add task</button>
       </div>
     </div>
-  </div>
-</div>
+    @if (viewCalendarType !== 1) {
+      <div class="planner" [class.weekly]="viewCalendarType === 2">
+        @for (name of weeks; track name) {
+          <div class="weekday">{{ name.slice(0,3) }}</div>
+        }
+        @for (day of viewCalendarType === 3 ? days : weekDays; track day.date.getTime()) {
+          <div class="day" [class.muted]="day.isOtherMonth && viewCalendarType === 3" [class.current]="day.date.toDateString() === today.toDateString()">
+            <button class="date" [attr.aria-label]="'Add task on ' + (day.date | date:'d MMMM yyyy')" (click)="openAddTask(day.date)">
+              <b>{{ day.date.getDate() }}</b><span>+</span>
+            </button>
+            @for (event of getEventsForDay(day.date); track $index) {
+              @if (event.isHoliday) {
+                <div class="event festive" [title]="event.title">{{ event.title }}</div>
+              } @else {
+                <div class="event" [attr.data-state]="event.status">
+                  <button [title]="event.title" (click)="openEditTask(event)">{{ event.isUrgent ? '! ' : '' }}{{ event.title }}</button>
+                  <button class="erase" [attr.aria-label]="'Delete '+event.title" (click)="deleteTask(event.id,$event)">×</button>
+                </div>
+              }
+            }
+          </div>
+        }
+      </div>
+      <div class="legend">
+        @for (item of toDoStatusList; track item.value) { <span [attr.data-state]="item.value">{{ item.label }}</span> }
+        <span class="festive">Holiday</span>
+      </div>
+    } @else if (dataSource.length) {
+      <table class="spring-table">
+        <thead><tr><th>Task</th><th>Date</th><th>Description</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+          @for (task of dataSource; track task.id) {
+            <tr>
+              <td><button class="entry" (click)="openEditTask(task)">{{ task.title }}</button></td>
+              <td>{{ task.fromDate | date:'dd MMM yyyy' }}</td>
+              <td><app-read-more [value]="task.description" [length]="100"/></td>
+              <td><span class="event" [attr.data-state]="task.status">{{ getStatusTask(task.status) }}</span></td>
+              <td><button class="remove" [attr.aria-label]="'Delete '+task.title" (click)="deleteTask(task.id,$event)"><i nz-icon nzType="delete"></i></button></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    } @else {
+      <div class="spring-empty"><i nz-icon nzType="calendar"></i><h3>No tasks here</h3>Try another status or add a task.</div>
+    }
+  </section>
+</main>

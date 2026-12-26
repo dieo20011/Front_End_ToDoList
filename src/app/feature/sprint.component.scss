@@ -1,0 +1,58 @@
+.summary {display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:0 24px}
+.summary div {padding:16px;background:#fcf6ef;border-radius:12px;color:#77584e}
+.summary b {display:block;color:#87252a;font-size:26px}
+.task,.bug {white-space:nowrap;color:#864805}
+.bug {color:var(--red)}
+.task:before,.bug:before {content:'';display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;background:#e8a039}
+.bug:before,.bugs {background:#bd303c}
+.tasks {background:#e8a039}
+.scroll {overflow-x:auto;padding:0 16px}
+.chart {display:flex;min-width:680px;gap:4px}
+.chart button {flex:1;height:190px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;border-radius:10px;font-size:12px}
+.chart button:hover,.chart [aria-pressed=true] {background:#ffefe0;color:var(--red)}
+i {display:block;width:50%;max-width:42px}
+.chart span {padding:7px 0;border-top:1px solid #eee0d6;width:100%}
+strong {margin-bottom:4px}
+p {padding:16px 24px;color:#715e55}
+a {color:#452729}
+a:hover {text-decoration:underline}
+th:first-child {width:52%}
+.spring-table td:last-child,.spring-table th:last-child {width:214px}
+@media(max-width:760px){
+ .summary {grid-template-columns:1fr 1fr;padding:0 14px}
+ .spring-table td:last-child {grid-area:auto;grid-column:1;text-align:left;width:auto}
+ .spring-table tr {grid-template-columns:1fr}
+ .spring-group {gap:5px}
+}
+
+.period {padding-top:0}
+.date-field {display:flex;align-items:center;gap:8px;color:#705044}
+nz-date-picker {width:154px;border-radius:10px;height:40px;border-color:#e8ded6}
+nz-date-picker:hover,.ant-picker-focused {border-color:var(--red)}
+nz-select {width:138px;text-align:left;--ink:#65594f;--tint:#f8f5f2}
+[data-state=Active] {--ink:#995109;--tint:#fff3d9}
+[data-state=Resolved] {--ink:#35549c;--tint:#edf3ff}
+[data-state=Closed] {--ink:#1b704d;--tint:#ebf8ef}
+:host ::ng-deep nz-select[data-state].ant-select .ant-select-selector {
+ border-radius:9px;background:var(--tint);color:var(--ink);border-color:transparent;font-weight:600
+}
+:host ::ng-deep nz-select[data-state].ant-select:not(.ant-select-disabled):hover .ant-select-selector {border-color:var(--red)}
+small {display:block;margin-top:5px;color:#795f54;font-size:12px}
+@media(max-width:600px){
+ .period .spring-group,.date-field {width:100%;justify-content:space-between}
+ .date-field nz-date-picker {width:65%}
+}
+[role=alert],[role=status] {position:sticky;top:80px;z-index:3;color:#98222c}
+[role=status] {color:#23624e}
+
+.connect {justify-content:flex-start;align-items:flex-end}
+.connect label {display:grid;gap:6px;flex:1;min-width:190px}
+.connect input {border-radius:10px;height:40px}
+.spring-tools + p {padding-top:0}
+.project {width:190px}
+.iteration {width:clamp(220px,29vw,420px)}
+:host ::ng-deep .date-field .ant-select-selector {border-radius:10px!important}
+@media(max-width:600px){
+ .date-field {flex-wrap:wrap}
+ .project,.iteration {width:100%}
+}

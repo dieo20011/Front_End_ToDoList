@@ -30,7 +30,6 @@ import { NzTableDefaultSettingDirective } from '../../../shared/directive/nz-tab
     NzTableModule,
     NzInputModule,
     NzIconModule,
-    NzTableDefaultSettingDirective,
     ReadMoreComponent
 ],
   templateUrl: './holiday.component.html',
@@ -94,7 +93,8 @@ export class HolidayComponent implements OnInit {
   public onAddHoliday() {
     const modalRef = this._nzModalSvc.create({
       nzContent: HolidayAddOrUpdateComponent,
-      nzWidth: 700,
+      nzClassName: 'spring-dialog',
+      nzWidth: 560,
       nzData: { userId: this.tokenDetails?.userId },
       nzMaskClosable: false,
       nzFooter: null,
@@ -109,7 +109,8 @@ export class HolidayComponent implements OnInit {
   public openEditTask(data: IHoliday) {
     const modalRef = this._nzModalSvc.create({
       nzContent: HolidayAddOrUpdateComponent,
-      nzWidth: 700,
+      nzClassName: 'spring-dialog',
+      nzWidth: 560,
       nzData: { data: data, userId: this.tokenDetails?.userId },
       nzMaskClosable: false,
       nzFooter: null,
@@ -146,11 +147,8 @@ export class HolidayComponent implements OnInit {
   }
 
   public onPageSizeChange(pageSize: number) {
-    const maxPageIndex = Math.ceil(this.tableConfig.totalRecords / pageSize);
     this.tableConfig.pageSize = pageSize;
-    if (this.tableConfig.pageIndex <= maxPageIndex) {
-      this.getHolidayData();
-    }
+    this.onChangePageIndex(1);
   }
 
   public onChangeAnnualHoliday(holiday: IHoliday, event: Event) {
