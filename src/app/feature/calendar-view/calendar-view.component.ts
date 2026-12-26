@@ -1,5 +1,7 @@
+import { WorkspaceService, dateKey, tfsUrl } from '../workspace.service';
+import { RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import {
   CalendarRespone,
   IDayListData,
@@ -25,7 +27,7 @@ import { HolidayService } from '../holiday/holiday.service';
 @Component({
   selector: 'app-calendar-view',
   imports: [
-    CommonModule,
+    RouterLink, CommonModule,
     NzIconModule,
     NzButtonModule,
     NzModalModule,
@@ -41,6 +43,15 @@ import { HolidayService } from '../holiday/holiday.service';
   styleUrl: './calendar-view.component.scss',
 })
 export class CalendarViewComponent implements OnInit {
+  readonly space = inject(WorkspaceService);
+  showTfs = true;
+  readonly tfsUrl = tfsUrl;
+  get tfsItems() {
+    if (!this.showTfs) return [];
+    return this.space.work().filter(t=>this.statusToDo === 3 ||
+      (t.state === 'New' ? 0 : 1) === this.statusToDo);
+  }
+
   dataSource: CalendarRespone[] = [];
   tokenDetails: any;
   currentDate: Date = new Date();
@@ -76,6 +87,7 @@ export class CalendarViewComponent implements OnInit {
     private readonly _nzModalSvc: NzModalService
   ) {}
   ngOnInit(): void {
+    this.space.refresh();
     this.generateCalendar(this.today);
     this.getAllToDoListData();
   }
@@ -250,7 +262,13 @@ export class CalendarViewComponent implements OnInit {
         : this.isAdjustedMondayForRecurring(normalizedDate, holiday);
     });
 
-    return [...events, ...holidays.map(item => ({
+    const key = dateKey(date);
+    const tfs = this.tfsItems.filter(t => (t.start ?? t.end ?? t.updated) <= key &&
+      (t.end ?? t.start ?? t.updated) >= key).map(t => ({
+        id:t.id, title:t.type+' #'+t.id+' · '+t.title,
+        url:tfsUrl(this.space.project(),t.id), unscheduled: !t.start && !t.end
+      }));
+    return [...events, ...tfs, ...holidays.map(item => ({
       id: item.id, title: item.name, isHoliday: true
     }))];
   }

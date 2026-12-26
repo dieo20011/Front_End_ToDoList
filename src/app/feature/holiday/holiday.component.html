@@ -5,7 +5,7 @@
   </div>
   <section class="spring-sheet">
     <div class="spring-tools">
-      <h2>My holidays <small>{{ tableConfig.totalRecords }}</small></h2>
+      <h2><i nz-icon nzType="gift" aria-hidden="true"></i> My holidays <small>{{ tableConfig.totalRecords }}</small></h2>
       <div class="spring-group">
         <form (ngSubmit)="onChangePageIndex(1)">
           <button aria-label="Search"><i nz-icon nzType="search"></i></button>
@@ -16,11 +16,11 @@
     </div>
     @if (dataSource.length) {
       <table class="spring-table">
-        <thead><tr><th>Holiday</th><th>Start date</th><th>End date</th><th>Description</th><th>Annual</th><th></th></tr></thead>
+        <thead><tr><th>Holiday</th><th>Start date</th><th>End date</th><th>Description</th><th><i nz-icon nzType="sync" aria-hidden="true"></i> Annual</th><th></th></tr></thead>
         <tbody>
           @for (holiday of dataSource; track holiday.id) {
             <tr>
-              <td><button class="entry" (click)="openEditTask(holiday)">{{ holiday.name }}</button></td>
+              <td><button class="entry" (click)="openEditTask(holiday)"><i nz-icon nzType="edit" aria-hidden="true"></i> {{ holiday.name }}</button></td>
               <td data-label="Start">{{ holiday.fromDate | date:'dd MMM yyyy' }}</td>
               <td data-label="End">{{ holiday.toDate | date:'dd MMM yyyy' }}</td>
               <td><app-read-more [value]="holiday.description" [length]="100"/></td>
@@ -42,9 +42,9 @@
         <select class="spring-btn" aria-label="Page size" [ngModel]="tableConfig.pageSize" (ngModelChange)="onPageSizeChange($event)">
           @for (n of pageSizeOptions; track n) { <option [ngValue]="n">{{ n }} per page</option> }
         </select>
-        <button class="spring-btn" [disabled]="tableConfig.pageIndex === 1" (click)="onChangePageIndex(tableConfig.pageIndex-1)">Previous</button>
+        <button class="spring-btn" [disabled]="tableConfig.pageIndex === 1" (click)="onChangePageIndex(tableConfig.pageIndex-1)"><i nz-icon nzType="left" aria-hidden="true"></i>Previous</button>
         {{ tableConfig.pageIndex }}
-        <button class="spring-btn" [disabled]="tableConfig.pageIndex*tableConfig.pageSize >= tableConfig.totalRecords" (click)="onChangePageIndex(tableConfig.pageIndex+1)">Next</button>
+        <button class="spring-btn" [disabled]="tableConfig.pageIndex*tableConfig.pageSize >= tableConfig.totalRecords" (click)="onChangePageIndex(tableConfig.pageIndex+1)">Next<i nz-icon nzType="right" aria-hidden="true"></i></button>
       </div>
     }
   </section>

@@ -1,18 +1,14 @@
+import { ThemeService } from '../theme.service';
 import { HolidayGiftsComponent } from '../holiday-gifts/holiday-gifts.component';
 import { AuthVisualComponent } from '../auth-visual/auth-visual.component';
 import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import {
   FormBuilder,
   FormGroup,
-  FormsModule,
   ReactiveFormsModule,
   Validators,
 } from '@angular/forms';
-import { NzButtonModule } from 'ng-zorro-antd/button';
-import { NzFormModule } from 'ng-zorro-antd/form';
-import { NzInputModule } from 'ng-zorro-antd/input';
-import { NzMessageService } from 'ng-zorro-antd/message';
 import { Router, RouterLink } from '@angular/router';
 import { NzNotificationService } from 'ng-zorro-antd/notification';
 import { AuthApiService } from '../../../core/service/auth.service';
@@ -27,10 +23,6 @@ import { NzIconModule } from 'ng-zorro-antd/icon';
     AuthVisualComponent,
     HolidayGiftsComponent,
     ReactiveFormsModule,
-    NzInputModule,
-    NzButtonModule,
-    FormsModule,
-    NzFormModule,
     RouterLink,
     NzIconModule,
   ],
@@ -38,11 +30,9 @@ import { NzIconModule } from 'ng-zorro-antd/icon';
   styleUrl: './login.component.scss',
 })
 export class LoginComponent {
-  darkTheme = localStorage.getItem('auth-theme') === 'dark' || (!localStorage.getItem('auth-theme') && window.matchMedia('(prefers-color-scheme: dark)').matches);
-  toggleTheme(): void {
-    this.darkTheme = !this.darkTheme;
-    localStorage.setItem('auth-theme', this.darkTheme ? 'dark' : 'light');
-  }
+  private theme = inject(ThemeService);
+  get darkTheme() { return this.theme.dark(); }
+  toggleTheme() { this.theme.toggle(); }
 
   loginForm!: FormGroup;
   isNewPasswordVisible = true;

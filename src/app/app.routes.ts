@@ -1,35 +1,34 @@
 import { Routes } from '@angular/router';
-import { MainLayoutComponent } from './feature/main-layout/main-layout.component';
 import { LoginComponent } from './feature/login/login.component';
-import { SignUpComponent } from './feature/sign-up/sign-up.component';
 import { AuthGuard } from '../core/guard/auth.guard';
 import { GuestGuard } from '../core/guard/guest.guard';
-import { HolidayComponent } from './feature/holiday/holiday.component';
-import { CalendarViewComponent } from './feature/calendar-view/calendar-view.component';
-import { PromodoManagementComponent } from './feature/promodo-management/promodo-management.component';
 export const routes: Routes = [
   { path: '', redirectTo: '/login', pathMatch: 'full' },
   {
     path: 'dashboard',
     canActivate: [AuthGuard],
-    component: MainLayoutComponent,
+    loadComponent: () => import('./feature/main-layout/main-layout.component').then(m => m.MainLayoutComponent),
     children:[
       {
         path: '',
         pathMatch: 'full',
-        redirectTo: 'calendar-self',
+        redirectTo: 'overview',
+      },
+      {
+        path: 'overview',
+        loadComponent: () => import('./feature/overview.component').then(m => m.OverviewComponent),
       },
       {
         path: 'calendar-self',
-        component: CalendarViewComponent
+        loadComponent: () => import('./feature/calendar-view/calendar-view.component').then(m => m.CalendarViewComponent)
       },
       {
         path: 'holiday',
-        component: HolidayComponent
+        loadComponent: () => import('./feature/holiday/holiday.component').then(m => m.HolidayComponent)
       },
       {
         path: 'pomodoro',
-        component: PromodoManagementComponent
+        loadComponent: () => import('./feature/promodo-management/promodo-management.component').then(m => m.PromodoManagementComponent)
       },
       {
         path: 'sprint',
@@ -46,6 +45,6 @@ export const routes: Routes = [
   {
     path: 'sign-up',
     canActivate: [GuestGuard],
-    component: SignUpComponent,
+    loadComponent: () => import('./feature/sign-up/sign-up.component').then(m => m.SignUpComponent),
   },
 ];

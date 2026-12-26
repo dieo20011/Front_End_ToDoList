@@ -1,6 +1,6 @@
 <header>
   <div class="spring-wrap bar">
-    <a routerLink="/dashboard/calendar-self" class="wordmark">
+    <a routerLink="/dashboard/overview" class="wordmark">
       <svg viewBox="-20 -20 40 40" width="36" aria-hidden="true">
         <ellipse cy="-9" rx="7" ry="10" fill="#bd2931" transform="rotate(0)"/>
         <ellipse cy="-9" rx="7" ry="10" fill="#bd2931" transform="rotate(72)"/>
@@ -11,24 +11,28 @@
       </svg>Panda
     </a>
     <nav aria-label="Main">
-      <a routerLink="/dashboard/calendar-self" routerLinkActive="chosen" ariaCurrentWhenActive="page"><i nz-icon nzType="calendar"></i>Calendar</a>
-      <a routerLink="/dashboard/holiday" routerLinkActive="chosen" ariaCurrentWhenActive="page"><i nz-icon nzType="gift"></i>Holidays</a>
-      <a routerLink="/dashboard/pomodoro" routerLinkActive="chosen" ariaCurrentWhenActive="page"><i nz-icon nzType="clock-circle"></i>Pomodoro</a>
-      <a routerLink="/dashboard/sprint" routerLinkActive="chosen" ariaCurrentWhenActive="page"><i nz-icon nzType="bar-chart"></i>Sprint</a>
+      <a routerLink="/dashboard/overview" routerLinkActive="chosen" ariaCurrentWhenActive="page"><i aria-hidden="true" nz-icon nzType="home"></i>Overview</a>
+      <a routerLink="/dashboard/calendar-self" routerLinkActive="chosen" ariaCurrentWhenActive="page"><i aria-hidden="true" nz-icon nzType="calendar"></i>Calendar</a>
+      <a routerLink="/dashboard/holiday" routerLinkActive="chosen" ariaCurrentWhenActive="page"><i aria-hidden="true" nz-icon nzType="gift"></i>Holidays</a>
+      <a routerLink="/dashboard/pomodoro" routerLinkActive="chosen" ariaCurrentWhenActive="page"><i aria-hidden="true" nz-icon nzType="clock-circle"></i>Pomodoro</a>
+      <a routerLink="/dashboard/sprint" routerLinkActive="chosen" ariaCurrentWhenActive="page"><i aria-hidden="true" nz-icon nzType="bar-chart"></i>Sprint</a>
     </nav>
+    <div class="account">
+    <button class="theme" [attr.aria-label]="theme.dark() ? 'Light mode' : 'Dark mode'" (click)="theme.toggle()"><i nz-icon [nzType]="theme.dark() ? 'sun' : 'moon'"></i></button>
     <button nz-dropdown nzTrigger="click" [nzDropdownMenu]="menu" aria-label="Account menu">
       @if (avatarUrl()) {
         <img [src]="avatarUrl()" alt="" (error)="avatarUrl.set('')">
       } @else {
         <b>{{ (userName().trim().charAt(0) || 'P') | uppercase }}</b>
       }
-      <span>{{ userName() || 'Account' }}</span><i nz-icon nzType="down"></i>
+      <span>{{ userName() || 'Account' }}</span><i aria-hidden="true" nz-icon nzType="down"></i>
     </button>
+    </div>
     <nz-dropdown-menu #menu="nzDropdownMenu">
       <ul nz-menu>
-        <li nz-menu-item (click)="openPopUpEditInformation()">Personal information</li>
-        <li nz-menu-item (click)="openPopUpChangePassword()">Change password</li>
-        <li nz-menu-item (click)="logOut()">Log out</li>
+        <li nz-menu-item (click)="openPopUpEditInformation()"><i nz-icon nzType="user" aria-hidden="true"></i>Personal information</li>
+        <li nz-menu-item (click)="openPopUpChangePassword()"><i nz-icon nzType="lock" aria-hidden="true"></i>Change password</li>
+        <li nz-menu-item (click)="logOut()"><i nz-icon nzType="logout" aria-hidden="true"></i>Log out</li>
       </ul>
     </nz-dropdown-menu>
   </div>

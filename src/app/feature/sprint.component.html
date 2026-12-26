@@ -1,9 +1,28 @@
 <main class="spring-wrap">
-  <div class="spring-banner"><h1>Báo cáo sprint</h1><span>{{ account()?.identity || 'Kết nối TFS' }} · TMT01Collection</span></div>
+  <header class="sprint-head">
+    <div>
+      <h1>Sprint <span>{{ projectName() || 'TFS' }}</span></h1>
+      @if (account()) {
+        <div class="range">{{ from() | date:'dd/MM/yyyy' }} – {{ to() | date:'dd/MM/yyyy' }}
+          @if (iteration()) { · {{ iteration() }} }
+        </div>
+      }
+    </div>
+    @if (account()) {
+      <div class="tools">
+        @if (report(); as report) { <span>Đồng bộ lúc {{ report.updated | date:'HH:mm':'+0700' }}</span> }
+        <button (click)="filtersOpen.set(!filtersOpen())" [attr.aria-expanded]="filtersOpen()"><i nz-icon nzType="filter"></i>Bộ lọc</button>
+        <button class="sync" [disabled]="!project() || loading() || invalid()" (click)="load(true)"><i nz-icon nzType="sync" [nzSpin]="loading()"></i>Đồng bộ</button>
+      </div>
+    }
+  </header>
   @if (notice()) { <section role="status" class="spring-sheet spring-tools">{{ notice() }}</section> }
   @if (error()) {
     <section class="spring-sheet spring-tools" role="alert">{{ error() }}
-      <button class="spring-btn" (click)="account() && !editing() ? load(true) : connection('get')">Thử lại</button>
+      <button class="spring-btn" (click)="account() && !editing() ? load(true) : connection('get')"><i nz-icon nzType="reload" aria-hidden="true"></i>Thử lại</button>
+      @if (!account() && !editing()) {
+        <button class="spring-btn" (click)="editing.set(true)"><i nz-icon nzType="key" aria-hidden="true"></i>Đổi PAT</button>
+      }
     </section>
   }
   @if (editing()) {
@@ -14,18 +33,19 @@
         <label>Tên hiển thị<input nz-input name="display" [(ngModel)]="name" maxlength="100" placeholder="Họ và tên" required /></label>
         <label>Personal Access Token<input nz-input type="password" autocomplete="new-password" name="pat"
           [(ngModel)]="pat" maxlength="512" placeholder="Dán PAT của bạn" required /></label>
-        <button type="submit" class="spring-btn primary" [disabled]="loading() || !name.trim() || !pat.trim()">Kết nối TFS</button>
+        <button type="submit" class="spring-btn primary" [disabled]="loading() || !name.trim() || !pat.trim()"><i nz-icon nzType="link" aria-hidden="true"></i>Kết nối TFS</button>
         @if (account()) { <button type="button" class="spring-btn" (click)="editing.set(false);pat='';name=account()!.name">Hủy</button> }
       </form>
     </section>
   }
   @if (account(); as user) {
-    <section class="spring-sheet">
+    @if (filtersOpen() || !user.projects.length || (!report() && !loading())) {
+    <section class="spring-sheet settings">
       <div class="spring-tools">
         <h2>{{ user.name }}</h2>
         <div class="spring-group">
-          <button class="spring-btn" [disabled]="loading()" (click)="editing.set(true)">Đổi PAT</button>
-          <button class="spring-btn" [disabled]="loading()" (click)="disconnecting.set(true)">Ngắt kết nối</button>
+          <button class="spring-btn" [disabled]="loading()" (click)="editing.set(true)"><i nz-icon nzType="key" aria-hidden="true"></i>Đổi PAT</button>
+          <button class="spring-btn" [disabled]="loading()" (click)="disconnecting.set(true)"><i nz-icon nzType="disconnect" aria-hidden="true"></i>Ngắt kết nối</button>
         </div>
       </div>
       @if (!user.projects.length) { <p>Không có dự án nào. Kiểm tra quyền đọc dự án của PAT.</p> }
@@ -38,10 +58,27 @@
             </nz-select>
           </div>
           <div class="date-field">
-            <label for="month">Chọn tháng</label>
-            <nz-date-picker nzId="month" nzMode="month" nzFormat="MM/yyyy" [nzAllowClear]="false" [nzDisabled]="loading()"
-              [ngModel]="startDate()" (ngModelChange)="month($event)" />
+            <label for="period-mode">Khoảng thời gian</label>
+            <nz-select nzId="period-mode" [nzDisabled]="loading()" [ngModel]="period()" (ngModelChange)="selectPeriod($event)">
+              <nz-option nzValue="month" nzLabel="Tháng" />
+              <nz-option nzValue="quarter" nzLabel="Quý" />
+              <nz-option nzValue="year" nzLabel="Năm" />
+              <nz-option nzValue="custom" nzLabel="Tùy chọn" />
+            </nz-select>
           </div>
+          @if (period() !== 'custom') {
+            <div class="date-field">
+              @if (period() === 'quarter') {
+                <nz-select aria-label="Chọn quý" [nzDisabled]="loading()" [ngModel]="quarter()" (ngModelChange)="selectPeriod('quarter',startDate(),$event)">
+                  @for (q of [1,2,3,4]; track q) { <nz-option [nzValue]="q" [nzLabel]="'Quý ' + q" /> }
+                </nz-select>
+              }
+              <nz-date-picker nzId="month" [nzMode]="period() === 'month' ? 'month' : 'year'"
+                [nzFormat]="period() === 'month' ? 'MM/yyyy' : 'yyyy'" [nzAllowClear]="false" [nzDisabled]="loading()"
+                [ngModel]="startDate()" (ngModelChange)="selectPeriod(period(),$event)" />
+            </div>
+          }
+          @if (period() === 'custom') {
           <div class="date-field">
             <label for="sprint-start">Từ ngày</label>
             <nz-date-picker nzId="sprint-start" nzFormat="dd/MM/yyyy" [nzAllowClear]="false" [nzDisabled]="loading()"
@@ -52,65 +89,147 @@
             <nz-date-picker nzId="sprint-end" nzFormat="dd/MM/yyyy" [nzAllowClear]="false" [nzDisabled]="loading()"
               [ngModel]="endDate()" (ngModelChange)="range(from(),dateKey($event))" />
           </div>
-          <button class="spring-btn primary" [disabled]="loading() || invalid()" (click)="load(true)">Đồng bộ TFS</button>
-        </div>
-        @if (invalid()) { <p>Ngày bắt đầu phải trước hoặc trùng ngày kết thúc. Chọn tối đa 92 ngày mỗi lần.</p> }
-        @else if (!report() && !loading()) { <p>Bấm Đồng bộ TFS để tải khoảng ngày đã chọn.</p> }
-      }
-    </section>
-  }
-  @if (report(); as data) {
-    <section class="spring-sheet">
-      <div class="spring-tools">
+          }
+          @if (report(); as data) {
         <div class="date-field">
-          <label for="iteration">Sprint hiện tại của mục</label>
-          <nz-select nzId="iteration" class="iteration" nzShowSearch [ngModel]="iteration()" (ngModelChange)="iteration.set($event);day.set('')">
+          <label for="iteration">Sprint</label>
+          <nz-select [nzDisabled]="loading()" nzId="iteration" class="iteration" nzShowSearch [ngModel]="iteration()" (ngModelChange)="iteration.set($event);day.set('');requestPage()">
             <nz-option nzValue="" nzLabel="Tất cả sprint" />
-            @for (path of iterations(); track path) { <nz-option [nzValue]="path" [nzLabel]="path" /> }
+            @for (path of data.iterations; track path) { <nz-option [nzValue]="path" [nzLabel]="path" /> }
           </nz-select>
         </div>
-        <span>Cập nhật lúc {{ data.updated | date:'HH:mm dd/MM':'+0700' }} · GMT+7</span>
-      </div>
+          }
+          <button class="spring-btn primary" [disabled]="loading() || invalid()" (click)="report() ? filtersOpen.set(false) : load(true)"><i nz-icon nzType="check" aria-hidden="true"></i>Áp dụng</button>
+        </div>
+        @if (invalid()) { <p>Chọn ngày bắt đầu không sau ngày kết thúc, từ năm 1900 đến 9998.</p> }
+        @else if (!report() && !loading()) { <p>Bấm Áp dụng để tải khoảng ngày đã chọn.</p> }
+      }
+    </section>
+    }
+  }
+  @if (report(); as data) {
+    <section class="spring-sheet overview">
       <div class="summary">
-        <div>Đã cập nhật<b>{{ edited().length }}</b></div>
-        <div>Task<b>{{ tasks() }}</b></div>
-        <div>Bug<b>{{ edited().length - tasks() }}</b></div>
-        <div>Hiện đã đóng <b>{{ closed() }}</b></div>
+        <div>Cập nhật<b><i nz-icon nzType="history" aria-hidden="true"></i>{{ data.edited }}</b></div>
+        <div class="stat-task">Task<b><i nz-icon nzType="check-square" aria-hidden="true"></i>{{ data.tasks }}</b></div>
+        <div class="stat-bug">Bug<b><i nz-icon nzType="bug" aria-hidden="true"></i>{{ data.edited - data.tasks }}</b></div>
+        <div class="stat-done">Đã đóng<b><i nz-icon nzType="check-circle" aria-hidden="true"></i>{{ data.closed }}</b></div>
       </div>
+      <div class="viewbar">
+        <app-lark-report [iteration]="iteration()" [disabled]="loading()"/>
+      <div class="modes">
+        @for (mode of views; track mode.id) {
+          <button class="spring-btn" [disabled]="loading()" [class.primary]="view() === mode.id"
+            [attr.aria-pressed]="view() === mode.id" (click)="view.set(mode.id);requestPage()"><i nz-icon [nzType]="mode.id === 'list' ? 'unordered-list' : mode.id === 'board' ? 'appstore' : 'calendar'"></i>{{ mode.label }}</button>
+        }
+      </div>
+        @if (view() === 'list') {
+          <button class="spring-btn chart-toggle" aria-label="Biểu đồ" title="Biểu đồ theo ngày" [attr.aria-expanded]="chartOpen()" (click)="chartOpen.set(!chartOpen())"><i nz-icon nzType="bar-chart"></i><span>Biểu đồ</span></button>
+        }
+      </div>
+      @if (view() === 'list' && chartOpen()) {
       <div class="spring-tools"><h2>Hoạt động theo ngày</h2><div class="spring-group"><span class="task">Task</span><span class="bug">Bug</span></div></div>
       <div class="scroll">
-        <div class="chart" [style.min-width.px]="days().length * 49">
-          @for (d of days(); track d.date) {
-            <button (click)="day.set(d.date);filter.set('All')" [attr.aria-pressed]="day() === d.date"
+        <div class="chart" [style.min-width.px]="data.days.length * 49">
+          @for (d of data.days; track d.date) {
+            <button [disabled]="loading()" (click)="day.set(d.date);filter.set('All');requestPage()" [attr.aria-pressed]="day() === d.date"
               [title]="d.date + ' · ' + d.tasks + ' Task · ' + d.bugs + ' Bug'">
               <strong>{{ d.count }}</strong>
               <i class="bugs" [style.height.%]="d.bugs * 70 / peak()"></i>
               <i class="tasks" [style.height.%]="d.tasks * 70 / peak()"></i>
-              <span>{{ d.date | date:'dd/MM' }}</span>
+              <span>{{ d.date | date:(from().slice(0,4) === to().slice(0,4) ? 'dd/MM' : 'dd/MM/yy') }}</span>
             </button>
           }
         </div>
       </div>
       <p>Mỗi mã chỉ tính một lần mỗi ngày bạn cập nhật. Chọn cột để xem chi tiết.</p>
+      }
+      @if (view() === 'calendar') {
+        <div class="spring-tools">
+          <h2>Hoạt động · {{ calendar().month + '-01' | date:'MM/yyyy' }}</h2>
+          <div class="spring-group">
+            <button class="spring-btn" aria-label="Tháng trước" [disabled]="calendar().month <= from().slice(0,7)" (click)="moveMonth(-1)"><i nz-icon nzType="left" aria-hidden="true"></i></button>
+            <button class="spring-btn" aria-label="Tháng sau" [disabled]="calendar().month >= to().slice(0,7)" (click)="moveMonth(1)"><i nz-icon nzType="right" aria-hidden="true"></i></button>
+          </div>
+        </div>
+        <div class="month-grid">
+          @for (label of ['T2','T3','T4','T5','T6','T7','CN']; track label) { <b>{{ label }}</b> }
+          @for (cell of calendar().cells; track cell.date) {
+            <button [style.grid-column-start]="$first ? calendar().offset+1 : null" [disabled]="loading() || !cell.activity?.count"
+              [title]="cell.date" (click)="showDay(cell.date)">
+              {{ $index+1 }}
+              @if (cell.activity; as d) {
+                @if (d.tasks) { <span class="task">{{ d.tasks }}<em> Task</em></span> }
+                @if (d.bugs) { <span class="bug">{{ d.bugs }}<em> Bug</em></span> }
+              }
+            </button>
+          }
+        </div>
+        <p>Chọn ngày để xem tất cả việc bạn đã cập nhật, kể cả việc đã chuyển giao.</p>
+      }
     </section>
-    <section class="spring-sheet">
-      <div class="spring-tools">
-        <h2>{{ day() ? (day() | date:'dd/MM/yyyy') : 'Khoảng đã chọn' }} · {{ rows().length }} mục</h2>
+    @if (view() !== 'calendar') {
+    <section class="spring-sheet results">
+      <div class="spring-tools result-head">
+        <h2>{{ day() ? (day() | date:'dd/MM/yyyy') : 'Công việc' }} <b>{{ data.total }}</b></h2>
+        <nz-select class="project" aria-label="Phạm vi công việc" [nzDisabled]="loading()"
+          [ngModel]="assignedOnly()" (ngModelChange)="assignedOnly.set($event);requestPage()">
+          <nz-option [nzValue]="true" nzLabel="Đang giao cho tôi" />
+          <nz-option [nzValue]="false" nzLabel="Tất cả liên quan" />
+        </nz-select>
         <div class="spring-group">
-          @if (day()) { <button class="spring-btn" (click)="day.set('')">Bỏ chọn ngày</button> }
+          @if (day()) { <button [disabled]="loading()" class="spring-btn" (click)="day.set('');requestPage()"><i nz-icon nzType="close" aria-hidden="true"></i>Bỏ chọn ngày</button> }
           @for (type of ['All','Task','Bug']; track type) {
-            <button class="spring-btn" [class.primary]="filter() === type" (click)="filter.set(type)">{{ type }}</button>
+            <button [disabled]="loading()" class="spring-btn" [class.primary]="filter() === type" [attr.aria-pressed]="filter() === type" (click)="filter.set(type);requestPage()">
+              @if (type !== 'All') { <i nz-icon [nzType]="type === 'Bug' ? 'bug' : 'check-square'" aria-hidden="true"></i> }
+              {{ type === 'All' ? 'Tất cả' : type }}</button>
           }
         </div>
       </div>
-      <p>Chỉ đổi trạng thái mục đang giao cho bạn. Sau khi xác nhận, thay đổi sẽ được ghi trực tiếp lên TFS.</p>
+      @if (view() === 'board') {
+        <p>Kéo thẻ hoặc chọn trạng thái, rồi xác nhận để lưu lên TFS.</p>
+        <div class="board" cdkDropListGroup>
+          @for (col of data.columns; track col.state; let index = $index) {
+            <section class="lane" [attr.data-lane]="col.state">
+              <header><i nz-icon [nzType]="stateIcons[col.state] || 'inbox'" aria-hidden="true"></i>{{ col.state === 'Other' ? 'Khác' : col.state }} <b>{{ col.total }}</b>
+                @if (col.pages > 1) {
+                  <div>
+                    <button [disabled]="loading() || col.page === 1" [attr.aria-label]="'Trang trước '+col.state" (click)="columnPage(index,col.page-1)"><i nz-icon nzType="left" aria-hidden="true"></i></button>
+                    {{ col.page }}/{{ col.pages }}
+                    <button [disabled]="loading() || col.page === col.pages" [attr.aria-label]="'Trang sau '+col.state" (click)="columnPage(index,col.page+1)"><i nz-icon nzType="right" aria-hidden="true"></i></button>
+                  </div>
+                }
+              </header>
+              <div class="stack" cdkDropList [cdkDropListSortingDisabled]="true" [cdkDropListDisabled]="col.state === 'Other'"
+                (cdkDropListDropped)="drop($event.item.data,col.state)">
+                @for (item of col.items; track item.id) {
+                  <article cdkDrag [cdkDragData]="item" [cdkDragDisabled]="loading() || !item.assignedToOwner" class="work-card">
+                    <div cdkDragHandle class="handle">
+                      <b [class.bug]="item.type === 'Bug'" [class.task]="item.type === 'Task'" class="kind"><i nz-icon [nzType]="item.type === 'Bug' ? 'bug' : 'check-square'" aria-hidden="true"></i>{{ item.type }} #{{ item.id }}</b>
+                      @if (item.assignedToOwner) { <i nz-icon nzType="holder" aria-hidden="true"></i> }
+                    </div>
+                    <a [href]="'https://tfs.tmtco.dev/TMT01Collection/'+project()+'/_workitems/edit/'+item.id" target="_blank" rel="noreferrer">{{ item.title }}</a>
+                    @if (item.assignedToOwner) {
+                      <nz-select [attr.aria-label]="'Trạng thái #'+item.id" [attr.data-state]="item.state" [nzDisabled]="loading()"
+                        [ngModel]="pending()?.item === item ? pending()?.state : item.state" (ngModelChange)="drop(item,$event)">
+                        @if (col.state === 'Other') { <nz-option [nzValue]="item.state" [nzLabel]="item.state" nzDisabled /> }
+                        @for (state of states; track state) { <nz-option [nzValue]="state" [nzLabel]="state" /> }
+                      </nz-select>
+                    } @else { <small><i nz-icon nzType="lock" aria-hidden="true"></i> {{ item.state }} · Chỉ xem</small> }
+                  </article>
+                } @empty { <small>Chưa có công việc</small> }
+              </div>
+            </section>
+          }
+        </div>
+      } @else {
       <table class="spring-table">
-        <thead><tr><th>Công việc</th><th>{{ day() ? 'Lần cập nhật cuối của bạn' : 'Ngày bạn cập nhật' }}</th><th>Hiện tại</th></tr></thead>
+        <thead><tr><th>Công việc</th><th>{{ day() ? 'Lần cập nhật cuối của bạn' : 'Ngày cập nhật' }}</th><th>Trạng thái</th></tr></thead>
         <tbody>
-          @for (item of rows(); track item.id) {
+          @for (item of data.items; track item.id) {
             <tr>
               <td><a [href]="'https://tfs.tmtco.dev/TMT01Collection/' + project() + '/_workitems/edit/'+item.id" target="_blank" rel="noreferrer">
-                <b [class.bug]="item.type === 'Bug'" [class.task]="item.type === 'Task'">{{ item.type }} #{{ item.id }}</b> {{ item.title }}
+                <b [class.bug]="item.type === 'Bug'" [class.task]="item.type === 'Task'" class="kind"><i nz-icon [nzType]="item.type === 'Bug' ? 'bug' : 'check-square'" aria-hidden="true"></i>{{ item.type }} #{{ item.id }}</b> {{ item.title }}
               </a></td>
               <td data-label="Cập nhật">{{ activity(item) }}</td>
               <td data-label="Hiện tại">
@@ -127,15 +246,29 @@
                   }
                 </nz-select>
                 @if (!item.assignedToOwner) {
-                  <small>Chỉ xem · Không giao cho bạn</small>
+                  <small><i nz-icon nzType="lock" aria-hidden="true"></i> Chỉ xem · Không giao cho bạn</small>
                 }
               </td>
             </tr>
           }
         </tbody>
       </table>
-      @if (!rows().length) { <div class="spring-empty">Không có cập nhật phù hợp.</div> }
+      @if (data.total > 10) {
+        <nav class="spring-tools pager" aria-label="Phân trang công việc">
+          <span aria-live="polite">{{ offset() + 1 }}–{{ offset() + data.items.length }} / {{ data.total }} mục</span>
+          <nz-pagination [nzDisabled]="loading()" nzSize="small" [nzTotal]="data.total" [nzPageIndex]="data.page"
+            [nzPageSize]="pageSize()" (nzPageIndexChange)="requestPage($event)" />
+          <nz-select [nzDisabled]="loading()" aria-label="Số mục mỗi trang" [ngModel]="pageSize()" (ngModelChange)="pageSize.set($event);requestPage()">
+            @for (size of [10, 20, 50]; track size) {
+              <nz-option [nzValue]="size" [nzLabel]="size + ' mục / trang'" />
+            }
+          </nz-select>
+        </nav>
+      }
+      @if (!data.total) { <div class="spring-empty">Không có cập nhật phù hợp.</div> }
+      }
     </section>
+    }
   }
   <nz-modal [nzVisible]="!!pending()" nzTitle="Đổi trạng thái trên TFS?" nzClassName="spring-dialog"
     nzOkText="Cập nhật" nzCancelText="Hủy" (nzOnCancel)="pending.set(null)" (nzOnOk)="update()">

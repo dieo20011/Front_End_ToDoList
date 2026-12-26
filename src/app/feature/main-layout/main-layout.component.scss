@@ -1,0 +1,7 @@
+.spring-dashboard:has(.mini){padding-bottom:96px}
+.mini {position:fixed;bottom:calc(14px + env(safe-area-inset-bottom));right:4%;z-index:15;display:flex;align-items:center;
+ width:min(92%,360px);padding:6px 8px 6px 16px;background:#701a26;border:1px solid #ffdfa866;color:#fff;border-radius:16px;box-shadow:0 6px 24px #41050a44}
+a {display:flex;align-items:center;gap:10px;color:inherit;min-width:0;flex:1}
+b {font-size:21px;font-variant-numeric:tabular-nums}
+span {white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#ffe1bb}
+button {width:44px;height:44px;font-size:21px;cursor:pointer}

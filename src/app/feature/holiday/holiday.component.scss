@@ -6,3 +6,18 @@ input[type=checkbox] {width:18px;height:18px;accent-color:var(--red);cursor:poin
 .pages {justify-content:flex-end;padding:16px}
 .spring-empty {border-top:1px solid var(--edge)}
 @media(max-width:760px){.spring-tools .spring-group {width:100%}}
+
+@media(max-width:540px){
+  .spring-tools .spring-group form {flex-basis:100%;height:44px}
+  .spring-group .primary {width:100%}
+  .pages {justify-content:center;padding-inline:8px;gap:5px}
+  .spring-table input[type=checkbox] {width:24px;height:24px}
+}
+
+h2 i,.entry i {color:var(--red)}
+.entry i {margin-right:4px}
+.pages i {font-size:12px}
+@media(max-width:440px){
+ .pages .spring-btn {gap:4px;padding-inline:6px}
+ .pages select {flex-basis:100%}
+}

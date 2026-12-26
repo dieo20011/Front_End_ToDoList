@@ -49,3 +49,34 @@
  .legend {gap:8px;font-size:11px;flex-wrap:wrap}
  .period h2 {max-width:44%}
 }
+
+@media(max-width:760px) {
+  .date {min-height:36px}
+  .modes button {min-height:38px;padding-inline:6px}
+  .day {min-width:0}
+  .day .event {min-height:28px}
+  .day .festive {display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .day .event button:first-child {min-height:26px}
+  .spring-sheet .period h2 {font-size:16px;overflow-wrap:normal}
+  .actions select {max-width:52%}
+}
+@media(max-width:380px) {
+  .period h2 {max-width:none;flex-basis:100%}
+  .period {justify-content:center;text-align:center}
+}
+
+.modes button {display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.modes i {font-size:15px}
+@media(max-width:560px){
+ .period .spring-btn:not(.square) {gap:4px;padding-inline:7px}
+ .modes button {padding-inline:3px;gap:4px}
+}
+@media(min-width:381px) and (max-width:440px){
+ .period h2 {max-width:40%}
+}
+
+.source {display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding:0 16px 12px}
+.source label {display:flex;align-items:center;gap:8px;min-height:38px;cursor:pointer}
+.source input {width:18px;height:18px;accent-color:var(--red)}
+.event.remote {display:block;--tone:#5d338c;--wash:#f0e6ff;border-left:3px solid #8550b2}
+@media(max-width:760px){.event.remote {white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:100%}}

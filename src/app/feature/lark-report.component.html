@@ -1,0 +1,25 @@
+<button class="spring-btn" (click)="open()" [disabled]="disabled"><i nz-icon nzType="copy"></i>Lark</button>
+<nz-modal [nzVisible]="visible()" nzTitle="Báo cáo ngày · Lark" nzClassName="spring-dialog"
+  [nzWidth]="780" [nzFooter]="null" (nzOnCancel)="visible.set(false)">
+  <ng-container *nzModalContent>
+    @if(space.status()==='loading'){<p>Đang tải công việc từ TFS…</p>}
+    @else if(space.status()!=='ready'){<button (click)="open()">Thử lại</button>}
+    @else {
+      <p>{{space.projectName()}} · {{today()}} · {{rows().length}} mục đang giao cho bạn</p>
+      <label>Sprint
+        <select [ngModel]="path()" (ngModelChange)="path.set($event);message.set('')">
+          <option value="">Tất cả sprint</option>
+          @for (name of paths();track name){<option [value]="name">{{name}}</option>}
+        </select>
+      </label>
+      <p>Lấy trạng thái hiện tại New, Active và Resolved. Ngày thiếu được điền bằng ngày báo cáo.</p>
+      @if(rows().length){
+        <textarea readonly aria-label="Bảng báo cáo Lark" [value]="text()" (focus)="preview.select()" #preview></textarea>
+        <div class="actions">
+          <button (click)="copy()">Sao chép 9 cột</button><button (click)="download()">Tải .txt</button>
+          <span role="status">{{message()}}</span>
+        </div>
+      } @else {<p>Không có công việc phù hợp.</p>}
+    }
+  </ng-container>
+</nz-modal>

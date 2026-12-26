@@ -1,3 +1,4 @@
+import { ThemeService } from '../theme.service';
 import { Component, OnInit, signal } from '@angular/core';
 import { AuthApiService } from '../../../core/service/auth.service';
 import { TokenDecodeService } from '../../../core/service/token.service';
@@ -32,6 +33,7 @@ export class HeaderComponent implements OnInit {
   userName = signal('');
   avatarUrl = signal('');
   constructor(
+    readonly theme: ThemeService,
     private readonly _tokenSvc: TokenDecodeService,
     private readonly _notification: NzNotificationService,
     private readonly router: Router,

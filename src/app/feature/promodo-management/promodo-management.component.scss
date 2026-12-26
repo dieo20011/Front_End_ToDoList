@@ -19,3 +19,38 @@ label {display:grid;grid-template-columns:1fr 74px 60px;align-items:center;gap:1
 input {padding:9px;border:1px solid #e8d9cb;border-radius:9px;font-size:16px;width:100%;accent-color:var(--red)}
 small {color:#84625a}
 @media(max-width:850px){.layout{grid-template-columns:1fr;gap:0}.modes button{font-size:13px;padding:10px}.timer{padding:24px 8px}aside{padding:22px}}
+
+@media(max-height:480px) {
+  .dial {width:clamp(175px,48vh,220px)}
+  .timer {padding:18px 8px;gap:20px}
+}
+@media(max-width:380px){
+  .modes {width:100%}
+  .modes button {flex:1;min-height:44px;padding:6px 4px}
+  aside {padding:18px 14px}
+  label {grid-template-columns:minmax(0,1fr) 64px 50px;gap:6px}
+}
+
+.modes button {display:flex;align-items:center;justify-content:center;gap:6px}
+.modes i,.timer .spring-btn i {font-size:17px}
+aside h2 i {color:var(--red);margin-right:4px}
+@media(max-width:530px), (min-width:851px) and (max-width:980px){
+ .modes {width:100%}
+ .modes button {flex:1;flex-direction:column;gap:4px;padding:8px 3px}
+ .modes i {font-size:18px}
+}
+@media(max-width:380px){
+ .timer .spring-group {gap:6px;justify-content:center}
+ .timer .spring-btn {gap:5px}
+}
+
+.target {width:min(100%,440px);min-width:0}
+.target label {display:block;padding:0 0 6px}
+.target nz-select {width:100%}
+.target p,aside p {overflow-wrap:anywhere;margin-top:6px}
+.layout>* {min-width:0}
+.timer {grid-template-columns:minmax(0,1fr)}
+
+.history {list-style:none;padding:0;margin:0 0 12px;max-height:340px;overflow-y:auto}
+.history li {display:grid;gap:3px;padding:10px 0;border-bottom:1px solid var(--edge);overflow-wrap:anywhere}
+.history li span {font-weight:600;color:inherit}

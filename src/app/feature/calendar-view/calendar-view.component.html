@@ -10,8 +10,8 @@
           <h2>{{ viewCalendarType === 3 ? monthTitle : (weekDays[0].date | date:'d MMM') + ' – ' + (weekDays[6].date | date:'d MMM y') }}</h2>
           <button class="spring-btn square" aria-label="Previous" (click)="changeDate('decrease')"><i nz-icon nzType="left"></i></button>
           <button class="spring-btn square" aria-label="Next" (click)="changeDate('increase')"><i nz-icon nzType="right"></i></button>
-          <button class="spring-btn" (click)="goToday()">Today</button>
-        } @else { <h2>Tasks ({{ dataSource.length }})</h2> }
+          <button class="spring-btn" (click)="goToday()"><i nz-icon nzType="carry-out" aria-hidden="true"></i>Today</button>
+        } @else { <h2><i nz-icon nzType="check-square" aria-hidden="true"></i> Tasks ({{ dataSource.length + tfsItems.length }})</h2> }
       </div>
       <div class="spring-group actions">
         <select class="spring-btn" aria-label="Filter status" [(ngModel)]="statusToDo" (ngModelChange)="getAllToDoListData()">
@@ -21,11 +21,22 @@
         </select>
         <div class="modes">
           @for (mode of ['Month','Week','List']; track mode; let i = $index) {
-            <button [attr.aria-pressed]="viewCalendarType === 3-i" (click)="viewCalendarType = 3-i">{{ mode }}</button>
+            <button [attr.aria-pressed]="viewCalendarType === 3-i" (click)="viewCalendarType = 3-i">
+              <i nz-icon [nzType]="mode === 'Month' ? 'calendar' : mode === 'Week' ? 'table' : 'unordered-list'" aria-hidden="true"></i>
+              {{ mode }}
+            </button>
           }
         </div>
-        <button class="spring-btn primary" (click)="openAddTask()"><i nz-icon nzType="plus"></i>Add task</button>
+        <button class="spring-btn primary" (click)="openAddTask()"><i nz-icon nzType="plus" aria-hidden="true"></i>Add task</button>
       </div>
+    </div>
+    <div class="source">
+      @if (space.status()==='ready'){
+        <label><input type="checkbox" [(ngModel)]="showTfs"> TFS · {{space.projectName()}} ({{space.work().length}} open)</label>
+        @if(showTfs){<small>Items without planned dates appear on their last update date.</small>}
+      } @else if (space.status()==='missing'){ <a routerLink="../sprint">Connect TFS</a> }
+      @else if(space.status()==='offline'){ <button (click)="space.refresh()">Retry TFS</button> }
+      @else { Loading TFS… }
     </div>
     @if (viewCalendarType !== 1) {
       <div class="planner" [class.weekly]="viewCalendarType === 2">
@@ -38,12 +49,15 @@
               <b>{{ day.date.getDate() }}</b><span>+</span>
             </button>
             @for (event of getEventsForDay(day.date); track $index) {
-              @if (event.isHoliday) {
+              @if (event.url) {
+                <a class="event remote" [href]="event.url" target="_blank" rel="noreferrer"
+                  [title]="event.title + (event.unscheduled ? ' · Last updated' : '')">{{event.unscheduled ? '↻ ' : ''}}{{event.title}}</a>
+              } @else if (event.isHoliday) {
                 <div class="event festive" [title]="event.title">{{ event.title }}</div>
               } @else {
                 <div class="event" [attr.data-state]="event.status">
                   <button [title]="event.title" (click)="openEditTask(event)">{{ event.isUrgent ? '! ' : '' }}{{ event.title }}</button>
-                  <button class="erase" [attr.aria-label]="'Delete '+event.title" (click)="deleteTask(event.id,$event)">×</button>
+                  <button class="erase" [attr.aria-label]="'Delete '+event.title" (click)="deleteTask(event.id,$event)"><i nz-icon nzType="delete" aria-hidden="true"></i></button>
                 </div>
               }
             }
@@ -54,7 +68,7 @@
         @for (item of toDoStatusList; track item.value) { <span [attr.data-state]="item.value">{{ item.label }}</span> }
         <span class="festive">Holiday</span>
       </div>
-    } @else if (dataSource.length) {
+    } @else if (dataSource.length || tfsItems.length) {
       <table class="spring-table">
         <thead><tr><th>Task</th><th>Date</th><th>Description</th><th>Status</th><th></th></tr></thead>
         <tbody>
@@ -65,6 +79,13 @@
               <td><app-read-more [value]="task.description" [length]="100"/></td>
               <td><span class="event" [attr.data-state]="task.status">{{ getStatusTask(task.status) }}</span></td>
               <td><button class="remove" [attr.aria-label]="'Delete '+task.title" (click)="deleteTask(task.id,$event)"><i nz-icon nzType="delete"></i></button></td>
+            </tr>
+          }
+          @for (item of tfsItems; track item.id) {
+            <tr>
+              <td><a [href]="tfsUrl(space.project(),item.id)" target="_blank" rel="noreferrer">{{item.type}} #{{item.id}} · {{item.title}}</a></td>
+              <td>{{(item.start || item.end || item.updated) | date:'dd MMM yyyy'}} {{!item.start && !item.end ? '(updated)' : ''}}</td>
+              <td>{{item.iteration}}</td><td>{{item.state}}</td><td>TFS</td>
             </tr>
           }
         </tbody>

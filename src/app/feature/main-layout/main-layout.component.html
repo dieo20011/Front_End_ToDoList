@@ -1,5 +1,23 @@
 <div class="spring-dashboard">
   <app-auth-visual aria-hidden="true"/>
   <app-header></app-header>
+  @if (focus.error()) {
+    <section class="spring-wrap spring-sheet spring-tools" role="alert">
+      <span>Chưa đồng bộ được Pomodoro. Tải lại trạng thái trước khi tiếp tục.</span>
+      <button class="spring-btn" [disabled]="focus.busy()" (click)="focus.restore()">Thử lại</button>
+    </section>
+  }
   <router-outlet></router-outlet>
+  @if ((focus.isRunning() || focus.paused()) && !router.url.startsWith('/dashboard/pomodoro')) {
+    <aside class="mini" aria-label="Pomodoro">
+      <a routerLink="/dashboard/pomodoro">
+        <b>{{focus.formatTime(focus.timeLeft())}}</b>
+        <span>{{focus.currentSession() !== 'work' ? 'Break' : focus.target()?.title || 'Focus'}}</span>
+      </a>
+      <button [disabled]="focus.locked()" [attr.aria-label]="focus.paused() ? 'Resume' : 'Pause'" (click)="focus.paused() ? focus.startTimer() : focus.pauseTimer()">
+        <i nz-icon [nzType]="focus.paused() ? 'play-circle' : 'pause-circle'"></i>
+      </button>
+      <button [disabled]="focus.locked()" aria-label="Reset" (click)="focus.resetTimer()"><i nz-icon nzType="reload"></i></button>
+    </aside>
+  }
 </div>

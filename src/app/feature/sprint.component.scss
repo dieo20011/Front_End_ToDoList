@@ -1,6 +1,3 @@
-.summary {display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:0 24px}
-.summary div {padding:16px;background:#fcf6ef;border-radius:12px;color:#77584e}
-.summary b {display:block;color:#87252a;font-size:26px}
 .task,.bug {white-space:nowrap;color:#864805}
 .bug {color:var(--red)}
 .task:before,.bug:before {content:'';display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;background:#e8a039}
@@ -8,9 +5,9 @@
 .tasks {background:#e8a039}
 .scroll {overflow-x:auto;padding:0 16px}
 .chart {display:flex;min-width:680px;gap:4px}
-.chart button {flex:1;height:190px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;border-radius:10px;font-size:12px}
+.chart button {flex:1;height:145px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;border-radius:10px;font-size:12px}
 .chart button:hover,.chart [aria-pressed=true] {background:#ffefe0;color:var(--red)}
-i {display:block;width:50%;max-width:42px}
+.chart i {display:block;width:50%;max-width:42px}
 .chart span {padding:7px 0;border-top:1px solid #eee0d6;width:100%}
 strong {margin-bottom:4px}
 p {padding:16px 24px;color:#715e55}
@@ -19,7 +16,6 @@ a:hover {text-decoration:underline}
 th:first-child {width:52%}
 .spring-table td:last-child,.spring-table th:last-child {width:214px}
 @media(max-width:760px){
- .summary {grid-template-columns:1fr 1fr;padding:0 14px}
  .spring-table td:last-child {grid-area:auto;grid-column:1;text-align:left;width:auto}
  .spring-table tr {grid-template-columns:1fr}
  .spring-group {gap:5px}
@@ -56,3 +52,81 @@ small {display:block;margin-top:5px;color:#795f54;font-size:12px}
  .date-field {flex-wrap:wrap}
  .project,.iteration {width:100%}
 }
+.pager {border-top:1px solid var(--edge);color:#705044}
+:host ::ng-deep .pager .ant-pagination-item-active {border-color:var(--red);border-radius:6px}
+:host ::ng-deep .pager .ant-pagination-item-active a {color:var(--red)}
+@media(max-width:600px){
+ .pager nz-pagination {order:1;display:flex;width:100%;justify-content:center}
+}
+
+
+:host ::ng-deep .result-head .ant-select-selector {border-radius:9px!important}
+main.spring-wrap {padding-top:16px}
+.spring-sheet {margin-top:12px;border-radius:16px}
+.sprint-head,.tools,.tools button,.viewbar,.modes,.summary div,.sprint-head h1 {display:flex;align-items:center;gap:10px}
+.sprint-head,.viewbar {justify-content:space-between}
+.sprint-head {padding:12px 20px;color:#ffebcf;background:#821327e6;border-radius:16px}
+.sprint-head>div:first-child {min-width:0}
+.sprint-head h1 {margin:0;color:white;font-size:25px;font-weight:700}
+.sprint-head h1 span {font-size:12px;letter-spacing:.4px;border-radius:6px;padding:3px 8px;background:#ffffff22}
+.sprint-head h1 span,.range {overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.range,.tools span {font-size:13px}
+.tools {flex-shrink:0}
+.tools button {padding:0 14px;height:38px;cursor:pointer;font-weight:600;border-radius:9px;background:#ffffff15;color:white;border:1px solid #ffffff45}
+.tools button:hover,.tools [aria-expanded=true] {background:#ffffff36}
+.tools .sync,.tools .sync:hover {color:#8e2023;background:#fff3df}
+.tools button:disabled {opacity:.65}
+.summary {display:grid;grid-template-columns:repeat(4,1fr);padding:14px 0;background:#fffcf7}
+.summary div {justify-content:center;color:#77584e;line-height:1.25}
+.summary div+div {border-left:1px solid var(--edge)}
+.summary b {font-size:23px;color:#562125}
+.stat-task b {color:#a75a09}
+.stat-bug b {color:#be2734}
+.stat-done b {color:#137354}
+.viewbar {border-top:1px solid var(--edge);padding:10px 18px}
+.modes {gap:3px;padding:4px;border-radius:12px;background:#f7f2ed}
+.modes .spring-btn {height:32px;background:none;border:0}
+.modes .spring-btn.primary {color:var(--red);background:white;box-shadow:0 1px 4px #5a241420}
+.result-head {padding:12px 18px}
+.result-head h2 {margin-right:auto;font-size:18px;overflow-wrap:anywhere}
+.result-head h2 b {font-size:13px;color:#a5242c;background:#fbece6;padding:3px 9px;border-radius:15px}
+.result-head .spring-btn,.chart-toggle {height:34px}
+@media(min-width:761px){
+ .spring-table td,.spring-table th {padding:9px 18px}
+ .spring-table td:nth-child(2) {color:#826f61;font-size:13px}
+}
+@media(max-width:760px){
+ .spring-tools h2 {min-width:0;overflow-wrap:anywhere}
+ .spring-table tr {grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px;padding:10px 12px}
+ .spring-table td:first-child {grid-column:1/-1}
+ .spring-table td:last-child:before {display:none}
+ .spring-table td:last-child nz-select {width:116px}
+ .spring-table small {max-width:126px}
+ .spring-table td:last-child {grid-area:2/2}
+ .spring-table td:nth-child(2) {color:#866b58;font-size:12px}
+ .result-head {padding:10px;gap:8px}
+ .result-head .spring-group {width:100%}
+ .result-head .spring-group button {flex:1}
+ .result-head .project {width:162px}
+ .sprint-head {padding:10px 12px;flex-wrap:wrap}
+ .sprint-head h1 {font-size:20px}
+ .tools span,.chart-toggle span {display:none}
+ .summary {padding:10px 0}
+ .summary div {flex-direction:column-reverse;gap:3px;font-size:12px}
+ .summary b {font-size:20px}
+ .viewbar {padding:7px;gap:6px}
+ .modes {flex:1}
+ .modes .spring-btn {padding:0 5px;flex:auto;gap:4px;white-space:nowrap}
+ .chart-toggle {padding:0 10px}
+}
+@media(max-width:540px){
+ .sprint-head {gap:6px}
+ .tools {width:100%;gap:8px}
+ .tools button {flex:1;justify-content:center;height:40px}
+ .sprint-head>div:first-child {display:flex;align-items:center;justify-content:space-between;width:100%;gap:6px}
+ .sprint-head h1 {min-width:0}
+ .range {font-size:11px}
+ .result-head h2 {font-size:15px}
+ .result-head .spring-group button {min-height:38px}
+}
+@media(max-width:370px){.modes i {display:none}.result-head .project {width:100%}}

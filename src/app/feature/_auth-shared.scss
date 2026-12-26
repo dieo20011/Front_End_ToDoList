@@ -50,3 +50,9 @@ a:hover {text-decoration:underline}
   .switch-link {font-size:13px}
 }
 @media(max-width:380px){.form-panel{padding:20px}}
+
+@media(max-width:850px){
+ .theme-toggle {width:44px;height:44px}
+ .auth-page {padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+}
+@media(max-height:480px){.auth-page {padding-top:24px}}

@@ -1,0 +1,55 @@
+<main class="spring-wrap">
+  <div class="spring-banner"><h1>Overview</h1><span>{{today | date:'EEEE, d MMMM yyyy'}} · {{space.user?.username}}</span></div>
+  <section class="metrics spring-sheet">
+    <a routerLink="../calendar-self"><i nz-icon nzType="calendar"></i>Today<b>{{tasks().length}}</b></a>
+    <a routerLink="../calendar-self"><i nz-icon nzType="check-circle"></i>Done<b>{{done()}}</b></a>
+    <a routerLink="../sprint"><i nz-icon nzType="bug"></i>Open bugs<b>{{space.status()==='ready' ? bugs() : '—'}}</b></a>
+    <a routerLink="../pomodoro"><i nz-icon nzType="clock-circle"></i>Focus<b>{{focus.minutes()}} min</b></a>
+  </section>
+  <div class="cards">
+    <section class="spring-sheet">
+      <h2><a routerLink="../calendar-self">Today’s tasks ›</a></h2>
+      @if (space.personalError()) { <button (click)="space.refreshPersonal()">Retry calendar</button> }
+      @for(t of tasks();track t.id) {
+        <div class="line"><i nz-icon [nzType]="t.status===2 ? 'check-circle':'clock-circle'"></i>
+          <span [class.done]="t.status===2">{{t.title}}</span>
+          @if(t.status!==2){<button [disabled]="focus.locked() || focus.isRunning() || focus.paused()" (click)="start('personal:'+t.id,t.title)">Focus</button>}
+        </div>
+      } @empty { @if(!space.personalError()){<p>No tasks scheduled for today.</p>} }
+    </section>
+    <section class="spring-sheet">
+      <h2><a routerLink="../sprint">{{space.projectName() || 'Sprint'}} · Open work ›</a></h2>
+      @switch(space.status()){
+        @case('missing'){ <a routerLink="../sprint">Connect TFS</a> }
+        @case('offline'){ <button (click)="space.refresh()">Retry TFS</button> }
+        @case('ready'){
+          @for(t of space.work().slice(0,5);track t.id){
+            <div class="line"><b>#{{t.id}}</b><span>{{t.title}}</span>
+              <button [disabled]="focus.locked() || focus.isRunning() || focus.paused()" (click)="start('tfs:'+space.project()+':'+t.id,t.type+' #'+t.id+' · '+t.title)">Focus</button>
+            </div>
+          } @empty {<p>No open assignments.</p>}
+        }
+        @default {<p>Loading…</p>}
+      }
+    </section>
+    <section class="spring-sheet">
+      <h2>TFS · Last 7 days</h2>
+      @if(week();as w){
+        <p>{{w.edited}} updated · {{w.closed}} currently closed</p>
+        <div class="bars">@for(d of w.days;track d.date){
+          <div>{{d.count}}<b [style.height.px]="70*d.count/peak()"></b>{{d.date|date:'dd/MM'}}</div>
+        }</div>
+      } @else { <p>{{weekError() ? 'Activity unavailable' : space.status()==='ready' ? 'Loading…' : 'Waiting for TFS'}}</p> }
+    </section>
+    <section class="spring-sheet">
+      <h2><a routerLink="../pomodoro">Pomodoro ›</a></h2>
+      <div class="line"><strong>{{focus.formatTime(focus.timeLeft())}}</strong>
+        <span>{{focus.target()?.title || 'Free focus'}}</span>
+        <button [disabled]="focus.locked()" (click)="focus.isRunning() ? focus.pauseTimer() : focus.startTimer()">{{focus.isRunning()?'Pause':focus.paused()?'Resume':'Start'}}</button>
+      </div>
+      <a class="line" routerLink="../holiday"><i nz-icon nzType="gift"></i>
+        @if(nextHoliday();as h){<span>{{h.name}} · {{h.date|date:'dd MMM yyyy'}}</span>}@else{Upcoming holidays ›}
+      </a>
+    </section>
+  </div>
+</main>

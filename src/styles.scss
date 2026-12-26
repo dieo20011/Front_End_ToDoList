@@ -1,6 +1,7 @@
 @use "./app/feature/spring";
 /* You can add global styles to this file, and also import other style files */
 @use "tailwindcss";
+@use "./app/feature/dark";
 body {
   font-family: Arial, Helvetica, sans-serif;
   background: #faf6ee;

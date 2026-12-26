@@ -1,16 +1,31 @@
 <main class="spring-wrap">
   <div class="spring-banner">
     <h1>Pomodoro</h1>
-    <span>{{ minutes() }} min focused · {{ sessionCount() }} sessions completed</span>
+    <span>{{ focus.minutes() }} min focused total · {{ focus.sessionCount() }} sessions completed</span>
   </div>
   <div class="layout">
     <section class="spring-sheet timer" aria-label="Pomodoro timer">
       <div class="modes">
-        @for (mode of modes; track mode.key) {
-          <button [attr.aria-pressed]="currentSession() === mode.key" (click)="currentSession() !== mode.key && selectSession(mode.key)">{{ mode.name }}</button>
+        @for (mode of focus.modes; track mode.key) {
+          <button [disabled]="focus.locked()" [attr.aria-pressed]="focus.currentSession() === mode.key" (click)="focus.currentSession() !== mode.key && focus.selectSession(mode.key)">
+            <i nz-icon [nzType]="mode.icon" aria-hidden="true"></i>{{ mode.name }}
+          </button>
         }
       </div>
-      <div class="dial" [style.--remaining]="100 - progress() + '%'">
+      <div class="target">
+        <label for="focus-task">Focus task</label>
+        <nz-select nzId="focus-task" nzAllowClear nzShowSearch nzPlaceHolder="Free focus"
+          [nzDisabled]="focus.locked() || focus.isRunning() || focus.paused()" [ngModel]="focus.target()?.key ?? null"
+          (ngModelChange)="choose($event)">
+          @for (task of workspace.choices(); track task.key) {
+            <nz-option [nzValue]="task.key" [nzLabel]="task.title" />
+          }
+        </nz-select>
+        @if (focus.target(); as task) { <p>{{task.title}}</p> }
+        @if (workspace.status()==='offline') { <small>TFS unavailable</small> }
+      </div>
+      @if (focus.busy()) { <small role="status">Syncing…</small> }
+      <div class="dial" [style.--remaining]="100 - focus.progress() + '%'">
         <div>
           <svg viewBox="-20 -20 40 40" width="38" aria-hidden="true">
             @for (a of [0,72,144,216,288]; track a) {
@@ -18,35 +33,50 @@
             }
             <circle r="5" fill="#ffc763"/>
           </svg>
-          <strong role="timer">{{ formatTime(timeLeft()) }}</strong>
-          <span aria-live="polite">{{ paused() ? 'Paused' : currentSession() === 'work' ? 'Focus time' : 'Break time' }}</span>
+          <strong role="timer">{{ focus.formatTime(focus.timeLeft()) }}</strong>
+          <span aria-live="polite">{{ focus.paused() ? 'Paused' : focus.currentSession() === 'work' ? 'Focus time' : 'Break time' }}</span>
         </div>
       </div>
       <div class="spring-group">
-        <button class="spring-btn primary" (click)="isRunning() ? pauseTimer() : startTimer()">
-          {{ isRunning() ? 'Pause' : paused() ? 'Resume' : 'Start session' }}
+        <button [disabled]="focus.locked()" class="spring-btn primary" (click)="focus.isRunning() ? focus.pauseTimer() : focus.startTimer()">
+          <i nz-icon [nzType]="focus.isRunning() ? 'pause-circle' : 'play-circle'" aria-hidden="true"></i>
+          {{ focus.isRunning() ? 'Pause' : focus.paused() ? 'Resume' : 'Start session' }}
         </button>
-        <button class="spring-btn" (click)="resetTimer()">Reset</button>
+        <button [disabled]="focus.locked()" class="spring-btn" (click)="focus.resetTimer()"><i nz-icon nzType="reload" aria-hidden="true"></i>Reset</button>
       </div>
     </section>
     <aside class="spring-sheet">
-      <h2>Focus cycle</h2>
+      <h2><i nz-icon nzType="sync" aria-hidden="true"></i> Focus cycle</h2>
       <div class="steps">
-        @for (step of [1,2,3,4,5,6,7,8,9,10,11,12].slice(0,settings().longBreakInterval); track $index) {
-          <i [class.filled]="$index < sessionCount() % settings().longBreakInterval"></i>
+        @for (step of [1,2,3,4,5,6,7,8,9,10,11,12].slice(0,focus.settings().longBreakInterval); track $index) {
+          <i [class.filled]="$index < focus.sessionCount() % focus.settings().longBreakInterval"></i>
         }
       </div>
-      <p>{{ settings().longBreakInterval - sessionCount() % settings().longBreakInterval }} sessions until a long break</p>
-      <h2>Timer settings</h2>
-      @for (field of fields; track field.key) {
+      <p>{{ focus.settings().longBreakInterval - focus.sessionCount() % focus.settings().longBreakInterval }} sessions until a long break</p>
+      <h2><i nz-icon nzType="setting" aria-hidden="true"></i> Timer settings</h2>
+      @for (field of focus.fields; track field.key) {
         <label>
           {{ field.label }}
-          <input type="number" min="1" [max]="field.max" [value]="settings()[field.key]"
-            (change)="updateSetting(field.key, $event)" [disabled]="isRunning() || paused()">
+          <input type="number" min="1" [max]="field.max" [value]="focus.settings()[field.key]"
+            (change)="focus.updateSetting(field.key, $event)" [disabled]="focus.locked() || focus.isRunning() || focus.paused()">
           <small>{{ field.max === 12 ? 'sessions' : 'min' }}</small>
         </label>
       }
-      @if (isRunning() || paused()) { <p>Finish or reset this session to edit settings.</p> }
+      @if (focus.isRunning() || focus.paused()) { <p>Finish or reset this session to edit settings.</p> }
+      @if (focus.sessions().length) {
+        <h2>Completed sessions</h2>
+        <ol class="history">
+          @for (session of focus.sessions(); track session.number) {
+            <li>
+              <span>{{ session.target?.title || 'Free focus' }}</span>
+              <small>{{session.finished | date:'dd/MM/yyyy · HH:mm'}} · {{session.minutes}} min</small>
+            </li>
+          }
+        </ol>
+        @if (focus.sessions().length < focus.sessionCount()) {
+          <button class="spring-btn" [disabled]="focus.locked()" (click)="focus.loadOlder()">Load older sessions</button>
+        }
+      }
     </aside>
   </div>
 </main>

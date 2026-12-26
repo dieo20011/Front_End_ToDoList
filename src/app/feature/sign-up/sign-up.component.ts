@@ -1,6 +1,7 @@
+import { ThemeService } from '../theme.service';
 import { HolidayGiftsComponent } from '../holiday-gifts/holiday-gifts.component';
 import { AuthVisualComponent } from '../auth-visual/auth-visual.component';
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import {
   FormGroup,
   FormBuilder,
@@ -37,11 +38,9 @@ import { NzIconModule } from 'ng-zorro-antd/icon';
   styleUrl: './sign-up.component.scss',
 })
 export class SignUpComponent {
-  darkTheme = localStorage.getItem('auth-theme') === 'dark' || (!localStorage.getItem('auth-theme') && window.matchMedia('(prefers-color-scheme: dark)').matches);
-  toggleTheme(): void {
-    this.darkTheme = !this.darkTheme;
-    localStorage.setItem('auth-theme', this.darkTheme ? 'dark' : 'light');
-  }
+  private theme = inject(ThemeService);
+  get darkTheme() { return this.theme.dark(); }
+  toggleTheme() { this.theme.toggle(); }
 
   signupForm!: FormGroup;
   usernameFocused = false;

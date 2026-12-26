@@ -91,3 +91,59 @@ main.spring-wrap {padding:24px 0 48px}
  .spring-table tbody tr {animation:spring-in .23s ease-out}
  @keyframes spring-in {from{opacity:0;transform:translateY(4px)}}
 }
+
+@media(max-width:900px), (pointer:coarse) {
+  .spring-dashboard, .spring-dialog {
+    input:not([type=checkbox]), textarea, select, .ant-picker-input input {font-size:16px}
+    .spring-btn, .ant-btn, .ant-picker {min-height:44px}
+    .ant-select-single:not(.ant-select-customize-input) .ant-select-selector {
+      min-height:42px;align-items:center
+    }
+    .ant-select-single .ant-select-selection-search-input {min-height:40px}
+  }
+  .spring-dashboard {padding-bottom:env(safe-area-inset-bottom)}
+  .spring-table .remove {min-width:40px;min-height:40px}
+  .ant-dropdown-menu-item,.ant-select-item-option {min-height:42px;align-items:center}
+}
+@media(max-width:600px) {
+  .spring-dialog {
+    .ant-modal-body {padding:18px 16px;overflow-wrap:anywhere}
+    .ant-modal-body h2 {font-size:20px;padding-right:24px}
+    .ant-form-item-control,.ant-form-item-label {min-width:0}
+    .ant-form-item:has(.ant-checkbox-wrapper) {
+      min-height:40px;
+      .ant-form-item-label {flex:1 1 auto;max-width:none}
+      .ant-form-item-control {flex:0 0 44px;max-width:44px}
+      .ant-checkbox-wrapper {display:grid;place-items:center;width:44px;height:40px}
+      .ant-checkbox {top:0}
+    }
+    .ant-form-item:not(:has(.ant-checkbox-wrapper)) {
+      flex-direction:column;align-items:stretch;
+      .ant-form-item-label,.ant-form-item-control {flex:auto;max-width:100%;width:100%}
+      .ant-form-item-label {padding:0 0 5px}
+    }
+    .ant-picker {width:100%}
+    .ant-modal-footer {display:flex;justify-content:flex-end;flex-wrap:wrap;gap:6px}
+  }
+  .spring-table tr {grid-template-columns:minmax(0,1fr) auto}
+  .spring-table td {min-width:0;overflow-wrap:anywhere}
+  .spring-sheet .spring-tools h2 {font-size:18px}
+  .spring-tools > * {min-width:0;max-width:100%;overflow-wrap:anywhere}
+}
+@media(max-height:480px) {
+  .spring-dialog {top:8px;padding-bottom:8px}
+}
+
+@media(max-width:600px) {
+  .spring-dialog .ant-select-selector {overflow:hidden}
+  .spring-dialog .ant-select-selection-item {min-width:0}
+  .ant-modal-confirm .ant-modal-body {padding:20px 16px}
+}
+@media(max-height:480px), (max-width:360px) {
+  .cdk-overlay-pane:has(> .ant-picker-wrapper) {
+    top:50%!important;left:50%!important;transform:translate(-50%,-50%)!important;
+    max-width:100vw;height:max-content!important;max-height:95dvh!important;
+    > .ant-picker-wrapper {flex:none;height:max-content}
+  }
+  .ant-picker-dropdown {max-height:95dvh;overflow-y:auto}
+}

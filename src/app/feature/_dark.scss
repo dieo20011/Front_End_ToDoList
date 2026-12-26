@@ -1,0 +1,68 @@
+html.panda-dark {
+  color-scheme:dark;
+  --surface:#241f26;
+  --raised:#342c35;
+  --field:#1b181e;
+  --text:#fff5ed;
+  --muted:#d6c3be;
+  --edge:#4c3c45;
+  --red:#ff938c;
+  --chosen:#5e303c;
+  body {background:var(--field);color:var(--text)}
+  .spring-dashboard {
+    --edge:#4c3c45;
+    --red:#ff938c;
+    color:var(--text);
+    background:linear-gradient(#431828,#221a25 70%) fixed;
+    app-auth-visual {filter:brightness(.5) saturate(.72)}
+    app-header header,.spring-sheet,.work-card,.lane header button {background:var(--surface);color:var(--text);border-color:var(--edge)}
+    app-header :is(a,button),.spring-sheet :is(a,h2,h3,.entry,.legend,.date-field,.pager,.connect label) {color:var(--text)}
+    app-header :is(.chosen,.theme,nav a:hover),.spring-sheet .modes [aria-pressed=true],.chart button:is(:hover,[aria-pressed=true]) {background:var(--chosen);color:#ffc6b6}
+    .spring-sheet :is(.summary,.modes,th,.weekday,.lane,.month-grid button,.spring-empty .anticon),
+    .spring-table tbody tr:hover,.day:hover {background:var(--raised);color:var(--text);border-color:var(--edge)}
+    .spring-sheet :is(p,small,.summary div,.spring-empty,.spring-table td:nth-child(2),.spring-table td:before,.month-grid b) {color:var(--muted)}
+    .spring-sheet :is(.spring-btn,app-lark-report button,.line button),app-overview button {
+      background:var(--raised);color:var(--text);border-color:var(--edge)
+    }
+    .spring-sheet .spring-btn.primary,.spring-sheet .spring-btn.primary:hover,
+    .spring-sheet .spring-btn[aria-pressed=true],.day.current b {background:#a22d40;color:white}
+    .spring-sheet .spring-btn:not(.primary):hover:enabled {background:var(--chosen);color:var(--text)}
+    .spring-sheet .summary b,.spring-sheet .remove,.lane header,.lane header b,.handle,.spring-sheet .bug {color:var(--red)}
+    .spring-sheet .stat-task b,.spring-sheet .task,[data-lane=Active] header {color:#ffd189}
+    .spring-sheet .stat-done b,[data-lane=Closed] header {color:#80dbb1}
+    [data-lane=Resolved] header {color:#adc8ff}
+    .lane header b,.stack.cdk-drop-list-dragging,.planner .current,.month-grid button:enabled:hover {background:var(--chosen)}
+    .planner .day {background:var(--surface);color:var(--text)}
+    .planner .day.muted {background:var(--field);color:#ae9fa6}
+    .planner .day:is(.current,:hover) {background:var(--chosen)}
+    .planner .day .event,.spring-table .event {background:var(--wash);color:var(--tone)}
+    .spring-sheet .modes button,.timer .dial span,.timer strong,[role=alert],[role=status] {color:var(--text)}
+    .timer .dial {background:conic-gradient(#ff9284,#ffd088 var(--remaining),var(--edge) var(--remaining));box-shadow:0 0 0 9px var(--raised)}
+    .timer .dial div {background:var(--field);box-shadow:inset 0 0 0 8px var(--surface)}
+    .spring-sheet .steps i:not(.filled) {background:var(--edge)}
+    .spring-sheet .date-field label,.spring-sheet .ant-pagination-item a {color:var(--text)}
+  }
+  :is(.spring-dashboard,.ant-modal,.cdk-overlay-container) {
+    input:not([type=checkbox]),textarea,select,.ant-select:not([data-state]) .ant-select-selector,
+    .ant-input-affix-wrapper,.ant-picker,.ant-pagination-item,.ant-btn-default {
+      background:var(--field);color:var(--text);border-color:var(--edge)
+    }
+    input::placeholder,textarea::placeholder,.ant-select-selection-placeholder,.ant-picker-suffix,
+    .ant-select-arrow,.ant-input-password-icon,.ant-pagination-item-link {color:var(--muted)}
+    .ant-select-selection-search input,.ant-picker input,.ant-input-affix-wrapper input {background:transparent}
+    .ant-select[data-state] .ant-select-arrow {color:var(--ink)}
+  }
+  .ant-modal-content,.ant-modal-header,.ant-select-dropdown,.ant-dropdown-menu,
+  .ant-picker-panel-container,.ant-notification-notice,.ant-message-notice-content {
+    background:var(--surface);color:var(--text);border-color:var(--edge)
+  }
+  .ant-modal :is(h2,label,.ant-modal-title,.ant-modal-close,.ant-modal-confirm-title,.ant-modal-confirm-content),
+  .ant-dropdown-menu-item,.ant-select-item,.ant-picker-header,.ant-picker-header button,.ant-picker-content th,
+  .ant-picker-cell-in-view,.ant-notification-notice-message,.ant-notification-notice-close {color:var(--text)}
+  .ant-picker-cell:not(.ant-picker-cell-in-view),.ant-picker-cell-disabled {color:#887884}
+  .ant-dropdown-menu-item:hover,.ant-select-item-option-active:not(.ant-select-item-option-disabled),
+  .ant-select-item-option-selected:not(.ant-select-item-option-disabled),
+  .ant-picker-cell:hover:not(.ant-picker-cell-selected) .ant-picker-cell-inner {background:var(--chosen);color:var(--text)}
+  .ant-picker-cell-selected .ant-picker-cell-inner {background:#a22d40}
+  .ant-modal-footer,.ant-picker-header,.ant-picker-footer {border-color:var(--edge)}
+}
