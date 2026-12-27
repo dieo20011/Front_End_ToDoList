@@ -1,3 +1,6 @@
+import { WeatherComponent } from './weather/weather.component';
+import type { SprintSummaryDto } from './dto/sprint.dto';
+import { vietnam } from './vietnam';
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
@@ -7,7 +10,7 @@ import { FocusService } from './focus.service';
 
 @Component({
   selector:'app-overview',
-  imports:[RouterLink, DatePipe, NzIconModule],
+  imports:[WeatherComponent, RouterLink, DatePipe, NzIconModule],
   templateUrl:'./overview.component.html',
   styleUrl:'./overview.component.scss'
 })
@@ -20,7 +23,7 @@ export class OverviewComponent {
     t.fromDate.slice(0,10) <= this.today && (t.toDate || t.fromDate).slice(0,10) >= this.today));
   readonly done = computed(() => this.tasks().filter(t=>t.status===2).length);
   readonly bugs = computed(() => this.space.work().filter(t=>t.type==='Bug').length);
-  readonly week = signal<{edited:number;closed:number;days:{date:string;count:number}[]}|null>(null);
+  readonly week = signal<SprintSummaryDto|null>(null);
   readonly weekError = signal(false);
   readonly peak = computed(()=>Math.max(1,...(this.week()?.days.map(d=>d.count) ?? [])));
   readonly nextHoliday = computed(() => {
@@ -39,7 +42,7 @@ export class OverviewComponent {
         d.setDate(day);
       }
       return d < today ? [] : [{date:dateKey(d),name:h.name}];
-    }).sort((a,b)=>a.date.localeCompare(b.date))[0];
+    }).concat([...vietnam(today.getFullYear()),...vietnam(today.getFullYear()+1)].filter(h=>h.date>=this.today)).sort((a,b)=>a.date.localeCompare(b.date))[0];
   });
 
   constructor() {

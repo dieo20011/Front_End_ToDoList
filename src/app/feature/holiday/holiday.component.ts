@@ -1,5 +1,9 @@
+import type { TokenDetails } from '../../../core/models/token.model';
+import { inject } from '@angular/core';
+import { WorkspaceService,dateKey } from '../workspace.service';
+import { vietnam } from '../vietnam';
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit } from '@angular/core';
-import { IHoliday } from './holiday.interface';
+import type { HolidayDto } from '../dto/holiday.dto';
 import { HolidayService } from './holiday.service';
 import { TokenDecodeService } from '../../../core/service/token.service';
 import { AuthApiService } from '../../../core/service/auth.service';
@@ -38,8 +42,14 @@ import { NzTableDefaultSettingDirective } from '../../../shared/directive/nz-tab
   styleUrl: './holiday.component.scss',
 })
 export class HolidayComponent implements OnInit {
-  tokenDetails: any;
-  dataSource: IHoliday[] = [];
+  readonly space=inject(WorkspaceService);
+  start=dateKey(new Date());
+  end=this.start;
+  kind='Phép năm';
+  year=new Date().getFullYear();
+  readonly vietnam=vietnam;
+  tokenDetails: TokenDetails | null = null;
+  dataSource: HolidayDto[] = [];
   keyword: string = '';
   tableConfig = {
     pageIndex: 1,
@@ -106,7 +116,7 @@ export class HolidayComponent implements OnInit {
     });
   }
 
-  public openEditTask(data: IHoliday) {
+  public openEditTask(data: HolidayDto) {
     const modalRef = this._nzModalSvc.create({
       nzContent: HolidayAddOrUpdateComponent,
       nzClassName: 'spring-dialog',
@@ -131,7 +141,8 @@ export class HolidayComponent implements OnInit {
       nzFooter: null,
     });
     modalRef.componentInstance!.clickSubmit.subscribe(() => {
-      this.holidayService.deleteHoliday(this.tokenDetails?.userId, id).subscribe((resp) => {
+      if (!this.tokenDetails) return;
+      this.holidayService.deleteHoliday(this.tokenDetails.userId, id).subscribe((resp) => {
         if (resp.status) {
           modalRef.destroy();
           this._notification.success('Delete holiday successfully', '');
@@ -151,7 +162,7 @@ export class HolidayComponent implements OnInit {
     this.onChangePageIndex(1);
   }
 
-  public onChangeAnnualHoliday(holiday: IHoliday, event: Event) {
+  public onChangeAnnualHoliday(holiday: HolidayDto, event: Event) {
     event.stopPropagation();
     holiday.isAnnualHoliday = !holiday.isAnnualHoliday;
     const request = {

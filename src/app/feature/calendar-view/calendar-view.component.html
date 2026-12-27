@@ -49,15 +49,15 @@
               <b>{{ day.date.getDate() }}</b><span>+</span>
             </button>
             @for (event of getEventsForDay(day.date); track $index) {
-              @if (event.url) {
-                <a class="event remote" [href]="event.url" target="_blank" rel="noreferrer"
-                  [title]="event.title + (event.unscheduled ? ' · Last updated' : '')">{{event.unscheduled ? '↻ ' : ''}}{{event.title}}</a>
-              } @else if (event.isHoliday) {
+              @if (event.kind === 'tfs') {
+                <a class="event remote" [attr.data-kind]="event.type" [href]="event.url" target="_blank" rel="noreferrer"
+                  [title]="event.title + (event.unscheduled ? ' · Last updated' : '')"><ng-container *ngTemplateOutlet="symbol;context:{$implicit:event.type}"/>{{event.title}}</a>
+              } @else if (event.kind === 'holiday') {
                 <div class="event festive" [title]="event.title">{{ event.title }}</div>
               } @else {
-                <div class="event" [attr.data-state]="event.status">
-                  <button [title]="event.title" (click)="openEditTask(event)">{{ event.isUrgent ? '! ' : '' }}{{ event.title }}</button>
-                  <button class="erase" [attr.aria-label]="'Delete '+event.title" (click)="deleteTask(event.id,$event)"><i nz-icon nzType="delete" aria-hidden="true"></i></button>
+                <div class="event" [attr.data-state]="event.task.status">
+                  <button [title]="event.task.title" (click)="openEditTask(event.task)">{{ event.task.isUrgent ? '! ' : '' }}{{ event.task.title }}</button>
+                  <button class="erase" [attr.aria-label]="'Delete '+event.task.title" (click)="deleteTask(event.task.id,$event)"><i nz-icon nzType="delete" aria-hidden="true"></i></button>
                 </div>
               }
             }
@@ -83,7 +83,7 @@
           }
           @for (item of tfsItems; track item.id) {
             <tr>
-              <td><a [href]="tfsUrl(space.project(),item.id)" target="_blank" rel="noreferrer">{{item.type}} #{{item.id}} · {{item.title}}</a></td>
+              <td><a [href]="tfsUrl(space.project(),item.id)" target="_blank" rel="noreferrer"><ng-container *ngTemplateOutlet="symbol;context:{$implicit:item.type}"/>{{item.type}} #{{item.id}} · {{item.title}}</a></td>
               <td>{{(item.start || item.end || item.updated) | date:'dd MMM yyyy'}} {{!item.start && !item.end ? '(updated)' : ''}}</td>
               <td>{{item.iteration}}</td><td>{{item.state}}</td><td>TFS</td>
             </tr>
@@ -95,3 +95,13 @@
     }
   </section>
 </main>
+
+<ng-template #symbol let-kind>
+ <svg class="symbol" [attr.data-kind]="kind" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+ @switch(kind){
+ @case('Bug'){<path d="M8 3l2 3m6-3-2 3M6 10a6 6 0 0112 0v5a6 6 0 01-12 0zM6 11h12m-6 0v9M3 7l3 3m-4 4h4m-3 6 3-3M21 7l-3 3m4 4h-4m3 6-3-3"/>}
+ @case('Issue'){<circle cx="12" cy="12" r="9"/><path d="M12 7v6m0 4h.01"/>}
+ @default{<rect x="3" y="3" width="18" height="18" rx="5"/><path d="m7 12 3 3 7-7"/>}
+ }
+ </svg>
+</ng-template>

@@ -1,14 +1,7 @@
+import type { DecodedToken, TokenDetails } from '../models/token.model';
 import { Injectable } from '@angular/core';
 import { jwtDecode } from 'jwt-decode';
 
-
-interface DecodedToken {
-  unique_name: string;
-  nameid: string;
-  nbf: number;
-  exp: number;
-  iat: number;
-}
 
 @Injectable({
   providedIn: 'root'
@@ -23,7 +16,7 @@ export class TokenDecodeService {
     }
   }
 
-  getTokenDetails(token: string | null) {
+  getTokenDetails(token: string | null): TokenDetails | null {
     const decoded = token ? this.decodeToken(token): '';
     if (decoded) {
       return {

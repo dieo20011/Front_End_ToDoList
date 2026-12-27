@@ -1,13 +1,11 @@
+import type { TokenDetails } from '../../../core/models/token.model';
+import { vietnam } from '../vietnam';
 import { WorkspaceService, dateKey, tfsUrl } from '../workspace.service';
 import { RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject } from '@angular/core';
-import {
-  CalendarRespone,
-  IDayListData,
-  ToDoStatus,
-  ToDoList,
-} from './calendar-view.interface';
+import { ToDoStatus, type CalendarTaskDto } from '../dto/calendar.dto';
+import { ToDoList, type CalendarEvent, type IDayListData } from '../models/calendar.model';
 import { NzIconModule } from 'ng-zorro-antd/icon';
 import { CalendarViewApiService } from './calendar-view.service';
 import { NzButtonModule } from 'ng-zorro-antd/button';
@@ -22,7 +20,7 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { NzFormModule } from 'ng-zorro-antd/form';
 import { NzTableModule } from 'ng-zorro-antd/table';
 import { ReadMoreComponent } from "../../../shared/ui/read-more/read-more.component";
-import { IHoliday } from '../holiday/holiday.interface';
+import type { HolidayDto } from '../dto/holiday.dto';
 import { HolidayService } from '../holiday/holiday.service';
 @Component({
   selector: 'app-calendar-view',
@@ -44,6 +42,7 @@ import { HolidayService } from '../holiday/holiday.service';
 })
 export class CalendarViewComponent implements OnInit {
   readonly space = inject(WorkspaceService);
+  readonly national = new Map<number,ReturnType<typeof vietnam>>();
   showTfs = true;
   readonly tfsUrl = tfsUrl;
   get tfsItems() {
@@ -52,8 +51,8 @@ export class CalendarViewComponent implements OnInit {
       (t.state === 'New' ? 0 : 1) === this.statusToDo);
   }
 
-  dataSource: CalendarRespone[] = [];
-  tokenDetails: any;
+  dataSource: CalendarTaskDto[] = [];
+  tokenDetails: TokenDetails | null = null;
   currentDate: Date = new Date();
   weeks: string[] = [
     'Monday',
@@ -70,7 +69,7 @@ export class CalendarViewComponent implements OnInit {
   today = new Date();
   ToDoStatus = ToDoStatus;
   toDoStatusList = ToDoList;
-  holidayData: IHoliday[] = [];
+  holidayData: HolidayDto[] = [];
   statusToDo: number = 3;
   ToDoStatusList = [
     { value: 3, label: 'All statuses' },
@@ -220,7 +219,7 @@ export class CalendarViewComponent implements OnInit {
   }
 
 
-  getEventsForDay(date: Date): any {
+  getEventsForDay(date: Date): CalendarEvent[] {
     const normalizedDate = new Date(date);
     normalizedDate.setHours(0, 0, 0, 0);
 
@@ -265,12 +264,20 @@ export class CalendarViewComponent implements OnInit {
     const key = dateKey(date);
     const tfs = this.tfsItems.filter(t => (t.start ?? t.end ?? t.updated) <= key &&
       (t.end ?? t.start ?? t.updated) >= key).map(t => ({
-        id:t.id, title:t.type+' #'+t.id+' · '+t.title,
+        kind:"tfs" as const, type:t.type, title:t.type+' #'+t.id+' · '+t.title,
         url:tfsUrl(this.space.project(),t.id), unscheduled: !t.start && !t.end
       }));
-    return [...events, ...tfs, ...holidays.map(item => ({
-      id: item.id, title: item.name, isHoliday: true
-    }))];
+    if(!this.national.has(year)) this.national.set(year,vietnam(year));
+    const daysOff = [
+      ...this.national.get(year)!.filter(h=>h.date===key && !holidays.some(x=>x.name===h.name)).map(h=>h.name),
+      ...this.space.leaves().filter(l=>l.start<=key && key<=l.end).map(l=>l.kind)
+    ];
+    return [
+      ...daysOff.map<CalendarEvent>(title => ({kind: 'holiday', title})),
+      ...events.map<CalendarEvent>(task => ({kind: 'personal', task})),
+      ...tfs,
+      ...holidays.map<CalendarEvent>(item => ({kind: 'holiday', title: item.name}))
+    ];
   }
 
   get weekDays() {
@@ -295,7 +302,7 @@ export class CalendarViewComponent implements OnInit {
     });
   }
 
-  openEditTask(data: CalendarRespone) {
+  openEditTask(data: CalendarTaskDto) {
     const modalRef = this._nzModalSvc.create({
       nzContent: TodoAddTaskComponent,
       nzClassName: 'spring-dialog',
@@ -341,7 +348,7 @@ export class CalendarViewComponent implements OnInit {
   /**
    * Sort events by priority: Urgent tasks first, then by status, then by title
    */
-  private sortEventsByPriority(events: CalendarRespone[]): CalendarRespone[] {
+  private sortEventsByPriority(events: CalendarTaskDto[]): CalendarTaskDto[] {
     if (!events || events.length === 0) {
       return events;
     }
@@ -370,7 +377,7 @@ export class CalendarViewComponent implements OnInit {
   /**
    * Check for weekend dates carried to Monday
    */
-  private isAdjustedMondayForRecurring(currentDate: Date, holiday: IHoliday): boolean {
+  private isAdjustedMondayForRecurring(currentDate: Date, holiday: HolidayDto): boolean {
     const holidayDate = new Date(holiday.fromDate);
     holidayDate.setHours(0, 0, 0, 0);
 
@@ -407,7 +414,7 @@ export class CalendarViewComponent implements OnInit {
    */
   private isRecurringTaskMatch(
     date: Date, 
-    holiday: IHoliday, 
+    holiday: HolidayDto,
     holidayDayOfMonth: number, 
     holidayMonth: number, 
     holidayYear: number
@@ -423,7 +430,7 @@ export class CalendarViewComponent implements OnInit {
    * Check if a holiday matches the given date based on recurring patterns
    */
   private isHolidayMatch(
-    holiday: IHoliday, 
+    holiday: HolidayDto,
     dayOfMonth: number, 
     month: number, 
     year: number,

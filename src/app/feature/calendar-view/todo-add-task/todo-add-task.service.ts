@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { ToDoAddRequest } from './todo-add-task.interface';
+import type { SaveTaskDto } from '../../dto/calendar.dto';
 import { environment } from '../../../../environments/environment';
 import { ApiResponse } from '../../../../core/models/api/api.model';
 
@@ -11,11 +11,11 @@ export class TodoTaskApiService {
 
   constructor(private readonly httpClient: HttpClient) {}
 
-  public newTask(data: ToDoAddRequest) {
+  public newTask(data: SaveTaskDto) {
     return this.httpClient.post<ApiResponse<never>>(this._base + '/api/todo/add', data);
   }
 
-  public updateTask(id: string, data: ToDoAddRequest) {
+  public updateTask(id: string, data: SaveTaskDto) {
     return this.httpClient.put<ApiResponse<never>>(this._base + '/api/todo/update/' + id, data);
   }
 }

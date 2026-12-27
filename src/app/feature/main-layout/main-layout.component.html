@@ -2,9 +2,12 @@
   <app-auth-visual aria-hidden="true"/>
   <app-header></app-header>
   @if (focus.error()) {
-    <section class="spring-wrap spring-sheet spring-tools" role="alert">
-      <span>Chưa đồng bộ được Pomodoro. Tải lại trạng thái trước khi tiếp tục.</span>
-      <button class="spring-btn" [disabled]="focus.busy()" (click)="focus.restore()">Thử lại</button>
+    <section class="spring-wrap spring-sheet sync-alert" role="alert">
+      <p><i nz-icon nzType="exclamation-circle" aria-hidden="true"></i>Chưa đồng bộ được Pomodoro. Vui lòng thử lại để tiếp tục.</p>
+      <button class="spring-btn" [disabled]="focus.busy()" (click)="focus.restore()">
+        <i nz-icon nzType="reload" [nzSpin]="focus.busy()" aria-hidden="true"></i>
+        {{ focus.busy() ? 'Đang tải…' : 'Thử lại' }}
+      </button>
     </section>
   }
   <router-outlet></router-outlet>

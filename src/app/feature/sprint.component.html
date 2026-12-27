@@ -112,7 +112,7 @@
       <div class="summary">
         <div>Cập nhật<b><i nz-icon nzType="history" aria-hidden="true"></i>{{ data.edited }}</b></div>
         <div class="stat-task">Task<b><i nz-icon nzType="check-square" aria-hidden="true"></i>{{ data.tasks }}</b></div>
-        <div class="stat-bug">Bug<b><i nz-icon nzType="bug" aria-hidden="true"></i>{{ data.edited - data.tasks }}</b></div>
+        <div>Issue<b><i nz-icon nzType="info-circle"></i>{{data.issues}}</b></div><div class="stat-bug">Bug<b><i nz-icon nzType="bug" aria-hidden="true"></i>{{ data.edited - data.tasks - data.issues }}</b></div>
         <div class="stat-done">Đã đóng<b><i nz-icon nzType="check-circle" aria-hidden="true"></i>{{ data.closed }}</b></div>
       </div>
       <div class="viewbar">
@@ -128,14 +128,14 @@
         }
       </div>
       @if (view() === 'list' && chartOpen()) {
-      <div class="spring-tools"><h2>Hoạt động theo ngày</h2><div class="spring-group"><span class="task">Task</span><span class="bug">Bug</span></div></div>
+      <div class="spring-tools"><h2>Hoạt động theo ngày</h2><div class="spring-group"><span class="task">Task</span><span class="bug">Bug</span><span class="issue">Issue</span></div></div>
       <div class="scroll">
         <div class="chart" [style.min-width.px]="data.days.length * 49">
           @for (d of data.days; track d.date) {
             <button [disabled]="loading()" (click)="day.set(d.date);filter.set('All');requestPage()" [attr.aria-pressed]="day() === d.date"
-              [title]="d.date + ' · ' + d.tasks + ' Task · ' + d.bugs + ' Bug'">
+              [title]="d.date + ' · ' + d.tasks + ' Task · ' + d.bugs + ' Bug · ' + d.issues + ' Issue'">
               <strong>{{ d.count }}</strong>
-              <i class="bugs" [style.height.%]="d.bugs * 70 / peak()"></i>
+              <i class="issues" [style.height.%]="d.issues * 70 / peak()"></i><i class="bugs" [style.height.%]="d.bugs * 70 / peak()"></i>
               <i class="tasks" [style.height.%]="d.tasks * 70 / peak()"></i>
               <span>{{ d.date | date:(from().slice(0,4) === to().slice(0,4) ? 'dd/MM' : 'dd/MM/yy') }}</span>
             </button>
@@ -159,8 +159,8 @@
               [title]="cell.date" (click)="showDay(cell.date)">
               {{ $index+1 }}
               @if (cell.activity; as d) {
-                @if (d.tasks) { <span class="task">{{ d.tasks }}<em> Task</em></span> }
-                @if (d.bugs) { <span class="bug">{{ d.bugs }}<em> Bug</em></span> }
+                @if (d.tasks) { <span class="task" title="Task"><i nz-icon nzType="check-square"></i>{{ d.tasks }}<em> Task</em></span> }
+                @if(d.issues){<span class="issue" title="Issue"><i nz-icon nzType="info-circle"></i>{{d.issues}}<em> Issue</em></span>} @if (d.bugs) { <span class="bug" title="Bug"><i nz-icon nzType="bug"></i>{{ d.bugs }}<em> Bug</em></span> }
               }
             </button>
           }
@@ -179,9 +179,9 @@
         </nz-select>
         <div class="spring-group">
           @if (day()) { <button [disabled]="loading()" class="spring-btn" (click)="day.set('');requestPage()"><i nz-icon nzType="close" aria-hidden="true"></i>Bỏ chọn ngày</button> }
-          @for (type of ['All','Task','Bug']; track type) {
+          @for (type of ['All','Task','Bug','Issue']; track type) {
             <button [disabled]="loading()" class="spring-btn" [class.primary]="filter() === type" [attr.aria-pressed]="filter() === type" (click)="filter.set(type);requestPage()">
-              @if (type !== 'All') { <i nz-icon [nzType]="type === 'Bug' ? 'bug' : 'check-square'" aria-hidden="true"></i> }
+              @if (type !== 'All') { <i nz-icon [nzType]="type === 'Issue' ? 'info-circle' : type === 'Bug' ? 'bug' : 'check-square'" aria-hidden="true"></i> }
               {{ type === 'All' ? 'Tất cả' : type }}</button>
           }
         </div>
@@ -205,10 +205,10 @@
                 @for (item of col.items; track item.id) {
                   <article cdkDrag [cdkDragData]="item" [cdkDragDisabled]="loading() || !item.assignedToOwner" class="work-card">
                     <div cdkDragHandle class="handle">
-                      <b [class.bug]="item.type === 'Bug'" [class.task]="item.type === 'Task'" class="kind"><i nz-icon [nzType]="item.type === 'Bug' ? 'bug' : 'check-square'" aria-hidden="true"></i>{{ item.type }} #{{ item.id }}</b>
+                      <b [class.bug]="item.type === 'Bug'" [class.task]="item.type === 'Task'" class="kind"><i nz-icon [nzType]="item.type === 'Issue' ? 'info-circle' : item.type === 'Bug' ? 'bug' : 'check-square'" aria-hidden="true"></i>{{ item.type }} #{{ item.id }}</b>
                       @if (item.assignedToOwner) { <i nz-icon nzType="holder" aria-hidden="true"></i> }
                     </div>
-                    <a [href]="'https://tfs.tmtco.dev/TMT01Collection/'+project()+'/_workitems/edit/'+item.id" target="_blank" rel="noreferrer">{{ item.title }}</a>
+                    <button class="inspect" (click)="detail.set(item)">{{ item.title }}</button>
                     @if (item.assignedToOwner) {
                       <nz-select [attr.aria-label]="'Trạng thái #'+item.id" [attr.data-state]="item.state" [nzDisabled]="loading()"
                         [ngModel]="pending()?.item === item ? pending()?.state : item.state" (ngModelChange)="drop(item,$event)">
@@ -228,9 +228,9 @@
         <tbody>
           @for (item of data.items; track item.id) {
             <tr>
-              <td><a [href]="'https://tfs.tmtco.dev/TMT01Collection/' + project() + '/_workitems/edit/'+item.id" target="_blank" rel="noreferrer">
-                <b [class.bug]="item.type === 'Bug'" [class.task]="item.type === 'Task'" class="kind"><i nz-icon [nzType]="item.type === 'Bug' ? 'bug' : 'check-square'" aria-hidden="true"></i>{{ item.type }} #{{ item.id }}</b> {{ item.title }}
-              </a></td>
+              <td><button class="inspect" (click)="detail.set(item)">
+                <b [class.bug]="item.type === 'Bug'" [class.task]="item.type === 'Task'" class="kind"><i nz-icon [nzType]="item.type === 'Issue' ? 'info-circle' : item.type === 'Bug' ? 'bug' : 'check-square'" aria-hidden="true"></i>{{ item.type }} #{{ item.id }}</b> {{ item.title }}
+              </button></td>
               <td data-label="Cập nhật">{{ activity(item) }}</td>
               <td data-label="Hiện tại">
                 <label class="sr-only" [for]="'state-'+item.id">Trạng thái #{{ item.id }}</label>
@@ -284,3 +284,18 @@
     <ng-container *nzModalContent>Ứng dụng sẽ quên PAT của bạn. Các công việc trên TFS vẫn được giữ nguyên.</ng-container>
   </nz-modal>
 </main>
+
+<nz-drawer [nzVisible]="!!detail()" nzTitle="Chi tiết công việc" nzWidth="min(440px, 100vw)" (nzOnClose)="detail.set(null)">
+ <ng-container *nzDrawerContent>
+ @if(detail();as row){
+ <article class="details">
+ <strong>{{row.type}} #{{row.id}} · {{row.state}}</strong>
+ <h2>{{row.title}}</h2>
+ <p>{{row.iteration}}</p>
+ <p>{{row.assignedToOwner ? 'Đang giao cho tôi' : 'Không giao cho tôi'}}</p>
+ <h3>Hoạt động trong kỳ</h3>
+ @for(c of row.changes;track $index){<p>{{c.date|date:'dd/MM/yyyy'}} · {{c.state}}</p>}@empty{<p>Chưa có thay đổi</p>}
+ <a class="spring-btn primary" [href]="'https://tfs.tmtco.dev/TMT01Collection/'+project()+'/_workitems/edit/'+row.id" target="_blank" rel="noreferrer">Mở trên TFS ↗</a>
+ </article>}
+ </ng-container>
+</nz-drawer>

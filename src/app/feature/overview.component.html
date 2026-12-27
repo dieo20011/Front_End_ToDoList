@@ -6,6 +6,7 @@
     <a routerLink="../sprint"><i nz-icon nzType="bug"></i>Open bugs<b>{{space.status()==='ready' ? bugs() : '—'}}</b></a>
     <a routerLink="../pomodoro"><i nz-icon nzType="clock-circle"></i>Focus<b>{{focus.minutes()}} min</b></a>
   </section>
+  <app-weather />
   <div class="cards">
     <section class="spring-sheet">
       <h2><a routerLink="../calendar-self">Today’s tasks ›</a></h2>

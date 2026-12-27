@@ -76,7 +76,7 @@ main.spring-wrap {padding-top:16px}
 .tools button:hover,.tools [aria-expanded=true] {background:#ffffff36}
 .tools .sync,.tools .sync:hover {color:#8e2023;background:#fff3df}
 .tools button:disabled {opacity:.65}
-.summary {display:grid;grid-template-columns:repeat(4,1fr);padding:14px 0;background:#fffcf7}
+.summary {display:grid;grid-template-columns:repeat(5,1fr);padding:14px 0;background:#fffcf7}
 .summary div {justify-content:center;color:#77584e;line-height:1.25}
 .summary div+div {border-left:1px solid var(--edge)}
 .summary b {font-size:23px;color:#562125}
@@ -130,3 +130,7 @@ main.spring-wrap {padding-top:16px}
  .result-head .spring-group button {min-height:38px}
 }
 @media(max-width:370px){.modes i {display:none}.result-head .project {width:100%}}
+
+.inspect{text-align:left;overflow-wrap:anywhere}.inspect:hover{text-decoration:underline}
+.issues{background:#8664d9}.issue{border-left:4px solid #8664d9;padding-left:5px}
+.details{overflow-wrap:anywhere}.details p{padding:10px 0;border-bottom:1px solid var(--edge)}

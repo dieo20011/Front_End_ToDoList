@@ -18,6 +18,10 @@
       <a routerLink="/dashboard/sprint" routerLinkActive="chosen" ariaCurrentWhenActive="page"><i aria-hidden="true" nz-icon nzType="bar-chart"></i>Sprint</a>
     </nav>
     <div class="account">
+    <button class="bell" aria-label="Thông báo" (click)="notify()">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0 1 12 0c0 5 3 6 3 8H3c0-2 3-3 3-8M10 21h4"/></svg>
+      @if(unread()){<small>{{unread()>99?'99+':unread()}}</small>}
+    </button>
     <button class="theme" [attr.aria-label]="theme.dark() ? 'Light mode' : 'Dark mode'" (click)="theme.toggle()"><i nz-icon [nzType]="theme.dark() ? 'sun' : 'moon'"></i></button>
     <button nz-dropdown nzTrigger="click" [nzDropdownMenu]="menu" aria-label="Account menu">
       @if (avatarUrl()) {
@@ -30,6 +34,7 @@
     </div>
     <nz-dropdown-menu #menu="nzDropdownMenu">
       <ul nz-menu>
+        <li nz-menu-item (click)="panel='Giao diện'"><i nz-icon nzType="sun"></i>Giao diện</li>
         <li nz-menu-item (click)="openPopUpEditInformation()"><i nz-icon nzType="user" aria-hidden="true"></i>Personal information</li>
         <li nz-menu-item (click)="openPopUpChangePassword()"><i nz-icon nzType="lock" aria-hidden="true"></i>Change password</li>
         <li nz-menu-item (click)="logOut()"><i nz-icon nzType="logout" aria-hidden="true"></i>Log out</li>
@@ -37,3 +42,25 @@
     </nz-dropdown-menu>
   </div>
 </header>
+
+<nz-modal [nzVisible]="!!panel" [nzTitle]="panel" [nzFooter]="null" nzClassName="spring-dialog" (nzOnCancel)="panel=''">
+ <ng-container *nzModalContent>
+ @if(panel==='Giao diện'){
+   <button class="pref" (click)="theme.toggle()">{{theme.dark()?'Chuyển sang chế độ sáng':'Chuyển sang chế độ tối'}}</button>
+   @for(p of theme.palettes;track p.color){
+     <button class="pref" [attr.aria-pressed]="p===theme.palette()" (click)="theme.choose(p)">
+       <i [style.background]="p.color"></i>{{p.name}} {{p===theme.palette()?'✓':''}}
+     </button>
+   }
+ }@else{
+   @if(unread()){<button class="pref" (click)="mark()">Đánh dấu tất cả đã đọc</button>}
+   @if(space.status()==='loading'){<p>Đang tải Sprint…</p>}
+   @if(space.status()==='offline'||space.personalError()||space.leaveError()){<button class="pref" (click)="notify()">Thiếu dữ liệu · Thử lại</button>}
+   @for(a of alerts();track a.id){
+     <a class="pref" [class.seen]="seen(a.id)" [routerLink]="'/dashboard/'+a.link" (click)="mark(a.id);panel=''">
+      <span>{{a.label}}<br>{{a.title}}</span>
+     </a>
+   }@empty{<p>Chưa có nhắc việc hoặc ngày nghỉ sắp tới.</p>}
+ }
+ </ng-container>
+</nz-modal>

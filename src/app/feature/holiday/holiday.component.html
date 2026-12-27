@@ -3,6 +3,26 @@
     <h1>Holidays</h1>
     <span>Special dates &amp; annual traditions</span>
   </div>
+  <section class="spring-sheet leave">
+    <h2>Nghỉ phép cá nhân</h2>
+    <form (ngSubmit)="space.changeLeave(start,end,kind)" ngNativeValidate>
+      <label>Loại nghỉ<select name="kind" [(ngModel)]="kind"><option>Phép năm</option><option>Nghỉ ốm</option><option>Không lương</option></select></label>
+      <label>Từ ngày<input required type="date" name="start" [(ngModel)]="start" (change)="end=end<start?start:end"></label>
+      <label>Đến ngày<input required type="date" name="end" [min]="start" [(ngModel)]="end"></label>
+      <button class="spring-btn primary" [disabled]="!start || !end || end < start || space.saving()">+ Thêm ngày nghỉ</button>
+    </form>
+    @if(space.leaveError()){<p role="alert">{{space.leaveError()}} <button (click)="space.refreshLeave()">Thử lại</button></p>}
+    @for(l of space.leaves();track l.id){
+      <div><strong>{{l.kind}}</strong> {{l.start|date:'dd/MM/yyyy'}} – {{l.end|date:'dd/MM/yyyy'}}
+      <button class="spring-btn" [disabled]="space.saving()" (click)="space.changeLeave('','','',l.id)">Hủy nghỉ</button></div>
+    }
+    <details><summary>Ngày nghỉ Việt Nam · {{year}}</summary>
+      <div><button class="spring-btn" (click)="year=year-1">‹ {{year-1}}</button>
+      <button class="spring-btn" (click)="year=year+1">{{year+1}} ›</button></div>
+      <p>{{year===2026||year===2027?'Lịch tham khảo cho tuần làm việc thứ Hai – thứ Sáu, gồm ngày nghỉ bù và hoán đổi.':'Chỉ hiển thị ngày lễ cố định.'}}</p>
+      @for(h of vietnam(year);track h.date){<div><strong>{{h.date|date:'dd/MM'}}</strong>{{h.name}}</div>}
+    </details>
+  </section>
   <section class="spring-sheet">
     <div class="spring-tools">
       <h2><i nz-icon nzType="gift" aria-hidden="true"></i> My holidays <small>{{ tableConfig.totalRecords }}</small></h2>

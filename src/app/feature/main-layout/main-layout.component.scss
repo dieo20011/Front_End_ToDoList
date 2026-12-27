@@ -1,7 +1,43 @@
 .spring-dashboard:has(.mini){padding-bottom:96px}
 .mini {position:fixed;bottom:calc(14px + env(safe-area-inset-bottom));right:4%;z-index:15;display:flex;align-items:center;
  width:min(92%,360px);padding:6px 8px 6px 16px;background:#701a26;border:1px solid #ffdfa866;color:#fff;border-radius:16px;box-shadow:0 6px 24px #41050a44}
-a {display:flex;align-items:center;gap:10px;color:inherit;min-width:0;flex:1}
-b {font-size:21px;font-variant-numeric:tabular-nums}
-span {white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#ffe1bb}
-button {width:44px;height:44px;font-size:21px;cursor:pointer}
+.mini a {display:flex;align-items:center;gap:10px;color:inherit;min-width:0;flex:1}
+.mini b {font-size:21px;font-variant-numeric:tabular-nums}
+.mini span {white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#ffe1bb}
+.mini button {width:44px;height:44px;font-size:21px;cursor:pointer}
+
+.sync-alert {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:12px;
+  padding:14px 20px;
+  color:var(--text,#47262a);
+  background:var(--surface,#fff);
+  font-size:14px;
+  line-height:1.5;
+}
+.sync-alert p {
+  display:flex;
+  align-items:flex-start;
+  gap:10px;
+  flex:1 1 260px;
+  margin:0;
+  min-width:0;
+  color:inherit;
+}
+.sync-alert p i {margin-top:2px;font-size:17px;color:var(--red)}
+.sync-alert .spring-btn {
+  flex:none;
+  width:auto;
+  min-height:44px;
+  white-space:nowrap;
+  font-size:14px;
+  margin-left:auto;
+  justify-content:center;
+}
+@media(max-width:480px){
+  .sync-alert {padding:14px}
+  .sync-alert .spring-btn {width:100%}
+}

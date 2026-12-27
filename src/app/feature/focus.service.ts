@@ -1,27 +1,13 @@
+import type {
+  CompletedFocusDto, FocusTargetDto, PomodoroCommand, PomodoroSettingsDto,
+  PomodoroSnapshotDto, SessionMode
+} from './dto/pomodoro.dto';
 import { Injectable, OnDestroy, signal, inject, DestroyRef, computed } from '@angular/core';
 import { HttpClient, HttpContext, HttpErrorResponse } from '@angular/common/http';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AuthApiService } from '../../core/service/auth.service';
 import { SHOW_API_ERROR_MESSAGE, SHOW_LOADING } from '../../core/interceptor/interceptor';
 import { environment } from '../../environments/environment';
-
-interface Target { key:string; title:string }
-interface Completed { number:number; target:Target|null; minutes:number; finished:number }
-interface Snapshot {
-  version:number;
-  mode:Session;
-  settings:Record<Setting,number>;
-  target:Target|null;
-  serverTime:number;
-  endsAt:number|null;
-  pausedMs:number|null;
-  sessionCount:number;
-  minutes:number;
-  sessions:Completed[];
-}
-
-type Session = 'work' | 'shortBreak' | 'longBreak';
-type Setting = 'workTime' | 'shortBreak' | 'longBreak' | 'longBreakInterval';
 
 @Injectable()
 export class FocusService implements OnDestroy {
@@ -33,12 +19,12 @@ export class FocusService implements OnDestroy {
   readonly busy = signal(false);
   readonly error = signal(false);
   readonly locked = computed(() => this.busy() || this.error());
-  readonly target = signal<Target|null>(null);
-  readonly sessions = signal<Completed[]>([]);
+  readonly target = signal<FocusTargetDto|null>(null);
+  readonly sessions = signal<CompletedFocusDto[]>([]);
 
   timeLeft = signal(25 * 60);
   isRunning = signal(false);
-  currentSession = signal<Session>('work');
+  currentSession = signal<SessionMode>('work');
   sessionCount = signal(0);
   readonly minutes = signal(0);
   paused = signal(false);
@@ -78,7 +64,7 @@ export class FocusService implements OnDestroy {
     this.request(undefined, before);
   }
 
-  private request(command?:object, before = 0) {
+  private request(command?: PomodoroCommand, before = 0) {
     if (this.busy() || (command && this.error())) return;
     this.busy.set(true);
     const options = {
@@ -86,8 +72,8 @@ export class FocusService implements OnDestroy {
       context:new HttpContext().set(SHOW_LOADING,false).set(SHOW_API_ERROR_MESSAGE,false)
     };
     const response = command
-      ? this.http.post<Snapshot>(this.url, { ...command, version:this.version }, options)
-      : this.http.get<Snapshot>(this.url, { ...options, params:{before} });
+      ? this.http.post<PomodoroSnapshotDto>(this.url, { ...command, version:this.version }, options)
+      : this.http.get<PomodoroSnapshotDto>(this.url, { ...options, params:{before} });
     response.pipe(takeUntilDestroyed(this.destroy)).subscribe({
       next:data=>{
         this.busy.set(false);
@@ -144,9 +130,9 @@ export class FocusService implements OnDestroy {
   startTimer() { this.request({action:this.paused() ? 'resume' : 'start'}); }
   pauseTimer() { this.request({action:'pause'}); }
   resetTimer() { this.request({action:'reset'}); }
-  selectSession(mode: Session) { this.request({action:'select',mode}); }
+  selectSession(mode: SessionMode) { this.request({action:'select',mode}); }
 
-  updateSetting(key: Setting, event: Event): void {
+  updateSetting(key: keyof PomodoroSettingsDto, event: Event): void {
     const input = event.target as HTMLInputElement;
     const value = Number(input.value);
     const previous = this.settings()[key];

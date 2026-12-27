@@ -6,11 +6,8 @@ import { NzFormModule } from 'ng-zorro-antd/form';
 import { NzInputModule } from 'ng-zorro-antd/input';
 import { NzModalModule, NzModalRef, NZ_MODAL_DATA } from 'ng-zorro-antd/modal';
 import { NzPopconfirmModule } from 'ng-zorro-antd/popconfirm';
-export interface ConfirmDialogData {
-  title: string;
-  content: string;
-  lists: string[];
-}
+import type { ConfirmDialogData } from './confirm-dialog.model';
+
 @Component({
   selector: 'app-pop-up-confirm',
   imports: [

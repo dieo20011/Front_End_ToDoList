@@ -12,7 +12,7 @@ import { NzFormModule } from 'ng-zorro-antd/form';
 import { NzIconModule } from 'ng-zorro-antd/icon';
 import { NzInputModule } from 'ng-zorro-antd/input';
 import { NzSelectModule } from 'ng-zorro-antd/select';
-import { NzUploadModule, NzUploadFile } from 'ng-zorro-antd/upload';
+import { NzUploadChangeParam, NzUploadModule, NzUploadFile } from 'ng-zorro-antd/upload';
 import { NzMessageModule, NzMessageService } from 'ng-zorro-antd/message';
 import { AuthApiService } from '../../../core/service/auth.service';
 import { whitespaceValidator } from '../../../shared/util/white-space.validator';
@@ -127,7 +127,7 @@ export class UserUpdateInfoComponent implements OnInit {
     return false; // Prevent automatic upload
   };
 
-  handleImageChange = (info: { file: NzUploadFile }): void => {
+  handleImageChange = (info: NzUploadChangeParam): void => {
     if (info.file && info.file.originFileObj) {
       this.avatarFile = info.file.originFileObj;
       this.previewImage(this.avatarFile);

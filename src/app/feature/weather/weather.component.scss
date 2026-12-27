@@ -1,0 +1,16 @@
+.weather {display:flex;align-items:center;gap:24px;padding:18px 24px}
+.location,.now,.days div {display:grid;gap:4px}
+.location label {font-weight:700;font-size:16px}
+.location select {padding:6px 8px;border:1px solid var(--edge);border-radius:9px;color:inherit;background:var(--surface,#fff);max-width:100%}
+.location a,small {font-size:12px;color:var(--muted,#705d55)}
+.now strong {font-size:30px;line-height:1.1;color:var(--red)}
+.days {display:grid;grid-template-columns:repeat(3,1fr);flex:1;text-align:center}
+.days div {border-left:1px solid var(--edge)}
+.days small {color:var(--muted,#256888)}
+@media(max-width:800px){
+  .weather {flex-wrap:wrap;justify-content:space-between;padding:15px;gap:12px}
+  .days {flex-basis:100%;border-top:1px solid var(--edge);padding-top:12px;font-size:12px}
+  .days div:first-child {border:0}
+  .now {text-align:right}
+  .location select {font-size:13px;padding:6px 2px}
+}

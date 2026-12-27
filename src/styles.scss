@@ -74,3 +74,17 @@ p {
 .slim-scrollbar.scrollbar-orange::-webkit-scrollbar-thumb {
   background: #f1bd06; 
 }
+
+html.custom-theme .spring-dashboard {
+ background:linear-gradient(var(--accent),var(--surface,#faf6ee)) fixed;
+ --red:var(--accent);
+ app-auth-visual {filter:hue-rotate(var(--hue))}
+ app-header nav a.chosen {background:color-mix(in srgb,var(--accent) 14%,white);color:var(--accent)}
+ .spring-sheet .spring-btn.primary {background:var(--accent);border-color:var(--accent);color:white}
+ app-header ellipse {fill:var(--accent)}
+}
+html.custom-theme.panda-dark .spring-dashboard {
+ --red:color-mix(in srgb,var(--accent) 40%,white);
+ app-auth-visual {filter:hue-rotate(var(--hue)) brightness(.53)}
+}
+html.panda-dark .ant-drawer-content-wrapper :is(.ant-drawer-header,.ant-drawer-body,.ant-drawer-title,.ant-drawer-close,.details p,.details h2,.details h3){color:var(--text);background:var(--surface)}

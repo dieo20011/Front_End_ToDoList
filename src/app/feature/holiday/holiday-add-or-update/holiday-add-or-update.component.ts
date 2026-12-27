@@ -4,7 +4,7 @@ import { FormControl, FormsModule, ReactiveFormsModule, UntypedFormBuilder, Unty
 import { CommonModule, DatePipe } from '@angular/common';
 import { NzModalRef, NZ_MODAL_DATA } from 'ng-zorro-antd/modal';
 import { whitespaceValidator } from '../../../../shared/util/white-space.validator';
-import { IHoliday } from '../holiday.interface';
+import type { HolidayDialogData } from '../../models/holiday.model';
 import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzDatePickerModule } from 'ng-zorro-antd/date-picker';
 import { NzFormModule } from 'ng-zorro-antd/form';
@@ -41,7 +41,7 @@ export class HolidayAddOrUpdateComponent {
     private readonly datePipe: DatePipe,
     private readonly _holdaidayApiSvc: HolidayService,
     @Inject(NZ_MODAL_DATA)
-    public data: { data: IHoliday, userId: number }
+    public data: HolidayDialogData
   ) {
     this.form = this._fb.group({
       name: new FormControl('', [

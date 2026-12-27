@@ -14,11 +14,8 @@ import { NzIconModule } from 'ng-zorro-antd/icon';
 import { NzInputModule } from 'ng-zorro-antd/input';
 import { NzSelectModule } from 'ng-zorro-antd/select';
 import { NzDatePickerModule } from 'ng-zorro-antd/date-picker';
-import {
-  CalendarRespone,
-  ToDoList,
-  ToDoStatus,
-} from '../calendar-view.interface';
+import { ToDoStatus } from '../../dto/calendar.dto';
+import { ToDoList, type TaskDialogData } from '../../models/calendar.model';
 import { NZ_MODAL_DATA, NzModalRef } from 'ng-zorro-antd/modal';
 import { whitespaceValidator } from '../../../../shared/util/white-space.validator';
 import { removeAccentedChars } from '../../../../shared/util/string-helpers';
@@ -56,7 +53,7 @@ export class TodoAddTaskComponent implements OnInit {
     private readonly datePipe: DatePipe,
     private readonly _todoApiSvc: TodoTaskApiService,
     @Inject(NZ_MODAL_DATA)
-    public data: { date?: Date, data: CalendarRespone, userId: number }
+    public data: TaskDialogData
   ) {
     this.form = this._fb.group({
       title: new FormControl('', [
@@ -115,7 +112,7 @@ export class TodoAddTaskComponent implements OnInit {
     }
   }
 
-  search(event: any) {
+  search(event: string) {
     if (event) {
       this.todoList = this.todoListCopy.filter((rv) =>
         removeAccentedChars(rv.label)

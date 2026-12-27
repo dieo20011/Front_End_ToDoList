@@ -68,3 +68,10 @@
   .viewbar .modes {order:-1;flex-basis:100%}
   .viewbar .chart-toggle span {display:inline}
 }
+
+.month-grid span{display:flex;align-items:center;gap:4px;padding:2px 6px;border-radius:6px;border:0;font-weight:600}
+.month-grid span:before{display:none}
+.month-grid .task{color:#175a9e;background:#e0efff}
+.month-grid .bug{color:#ad2137;background:#ffe3e9}
+.month-grid .issue{color:#6437ae;background:#ede3ff}
+@media(max-width:780px){.month-grid em{display:none}.month-grid span{gap:2px;padding:2px}}

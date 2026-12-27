@@ -1,4 +1,8 @@
-import { WorkspaceService, Connection } from './workspace.service';
+import type { SprintReportDto, SprintItemDto, SprintQueryDto } from './dto/sprint.dto';
+import type { SaveConnectionDto, TfsConnectionDto, UpdateStateDto } from './dto/tfs.dto';
+import type { PendingStateChange, SprintView } from './models/sprint.model';
+import { NzDrawerModule } from 'ng-zorro-antd/drawer';
+import { WorkspaceService } from './workspace.service';
 import { LarkReportComponent } from './lark-report.component';
 import { NzIconModule } from 'ng-zorro-antd/icon';
 import { DragDropModule } from '@angular/cdk/drag-drop';
@@ -16,47 +20,24 @@ import { SHOW_API_ERROR_MESSAGE } from '../../core/interceptor/interceptor';
 import { environment } from '../../environments/environment';
 import { finalize } from 'rxjs';
 
-interface WorkItem {
-  id: number;
-  type: 'Task' | 'Bug';
-  iteration: string;
-  title: string;
-  state: string;
-  revision: number;
-  assignedToOwner: boolean;
-  changes: { date: string; state: string; closed: boolean }[];
-}
-interface Report {
-  columns: {state: string; total: number; page: number; pages: number; items: WorkItem[]}[] | null;
-  updated: string;
-  page: number;
-  pageSize: number;
-  total: number;
-  items: WorkItem[];
-  iterations: string[];
-  edited: number;
-  tasks: number;
-  closed: number;
-  days: { date: string; tasks: number; bugs: number; count: number }[];
-}
-
 @Component({
   selector: 'app-sprint',
-  imports: [LarkReportComponent, NzIconModule, DragDropModule, DatePipe, NzInputModule, FormsModule, NzSelectModule, NzDatePickerModule, NzModalModule, NzPaginationModule],
+  imports: [NzDrawerModule, LarkReportComponent, NzIconModule, DragDropModule, DatePipe, NzInputModule, FormsModule, NzSelectModule, NzDatePickerModule, NzModalModule, NzPaginationModule],
   templateUrl: './sprint.component.html',
   styleUrls: ['./sprint.component.scss', './sprint-views.scss']
 })
 export class SprintComponent {
+  readonly detail = signal<SprintItemDto|null>(null);
   private workspace = inject(WorkspaceService);
   private http = inject(HttpClient);
   private auth = inject(AuthApiService);
-  readonly report = signal<Report | null>(null);
+  readonly report = signal<SprintReportDto | null>(null);
   readonly loading = signal(false);
   readonly day = signal('');
   readonly filter = signal('All');
   readonly assignedOnly = signal(true);
   readonly error = signal('');
-  readonly account = signal<Connection | null>(null);
+  readonly account = signal<TfsConnectionDto | null>(null);
   readonly editing = signal(false);
   readonly disconnecting = signal(false);
   readonly filtersOpen = signal(false);
@@ -69,7 +50,7 @@ export class SprintComponent {
   readonly from = signal(this.dateKey(new Date(new Date().getFullYear(), new Date().getMonth(), 1)));
   readonly to = signal(this.dateKey(new Date(new Date().getFullYear(), new Date().getMonth()+1, 0)));
   readonly notice = signal('');
-  readonly pending = signal<{ item: WorkItem; state: string } | null>(null);
+  readonly pending = signal<PendingStateChange | null>(null);
   readonly startDate = computed(() => new Date(this.from() + 'T00:00:00'));
   readonly endDate = computed(() => new Date(this.to() + 'T00:00:00'));
   dateKey(date: Date) { return formatDate(date, 'yyyy-MM-dd', 'en-US'); }
@@ -79,7 +60,7 @@ export class SprintComponent {
   };
   readonly states = Object.keys(this.stateIcons);
   readonly peak = computed(() => Math.max(1, ...(this.report()?.days ?? []).map(d => d.count)));
-  readonly view = signal<'list' | 'board' | 'calendar'>('list');
+  readonly view = signal<SprintView>('list');
   readonly views = [
     { id: 'list', label: 'Danh sách' }, { id: 'board', label: 'Bảng' }, { id: 'calendar', label: 'Lịch' }
   ] as const;
@@ -115,7 +96,7 @@ export class SprintComponent {
     this.load();
   }
 
-  drop(item: WorkItem, state: string) {
+  drop(item: SprintItemDto, state: string) {
     if (item.assignedToOwner && item.state !== state && this.states.includes(state) && !this.loading())
       this.pending.set({item, state});
   }
@@ -146,8 +127,8 @@ export class SprintComponent {
     this.error.set('');
     this.notice.set('');
     this.disconnecting.set(false);
-    const body = method === 'put' ? {name: this.name.trim(), pat: this.pat.trim()} : null;
-    this.http.request<Connection>(method.toUpperCase(), this.connectionUrl, {
+    const body: SaveConnectionDto | null = method === 'put' ? {name: this.name.trim(), pat: this.pat.trim()} : null;
+    this.http.request<TfsConnectionDto>(method.toUpperCase(), this.connectionUrl, {
       ...this.options(), body, observe: 'response'
     })
       .subscribe({
@@ -239,7 +220,7 @@ export class SprintComponent {
     this.loading.set(true);
     this.error.set('');
     this.notice.set('');
-    this.http.patch<void>(this.url + '/' + item.id + '/state', { state, project: this.project(), revision: item.revision }, this.options())
+    this.http.patch<void>(this.url + '/' + item.id + '/state', { state, project: this.project(), revision: item.revision } satisfies UpdateStateDto, this.options())
       .subscribe({
         next: () => {
           this.loading.set(false);
@@ -254,14 +235,14 @@ export class SprintComponent {
     this.loading.set(true);
     this.error.set('');
     this.notice.set(notice);
-    const params = {
+    const params: SprintQueryDto = {
       board: this.view() === 'board', columnPages: this.columnPages(),
       refresh, project: this.project(), start: this.from(), end: this.to(),
       page: this.page(), pageSize: this.pageSize(), type: this.filter(), assignedOnly: this.assignedOnly(),
       ...(this.iteration() ? { iteration: this.iteration() } : {}),
       ...(this.day() ? { day: this.day() } : {})
     };
-    this.http.get<Report>(this.url, { ...this.options(), params }).pipe(finalize(() => this.loading.set(false))).subscribe({
+    this.http.get<SprintReportDto>(this.url, { ...this.options(), params }).pipe(finalize(() => this.loading.set(false))).subscribe({
       next: report => {
         this.report.set(report);
         if (refresh) this.filtersOpen.set(false);
@@ -272,7 +253,7 @@ export class SprintComponent {
     });
   }
 
-  activity(item: WorkItem) {
+  activity(item: SprintItemDto) {
     const change = item.changes.find(c => c.date === this.day());
     return change ? change.state + (change.closed ? ' · Đã đóng' : '') :
       (item.changes.filter(c => c.date >= this.from() && c.date <= this.to()).map(c => c.date.slice(8) + '/' + c.date.slice(5,7) + (this.from().slice(0,4) !== this.to().slice(0,4) ? '/' + c.date.slice(0,4) : '')).join(', ') || 'Không có cập nhật');

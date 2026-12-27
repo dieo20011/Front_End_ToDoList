@@ -1,0 +1,32 @@
+<section class="spring-sheet weather" aria-label="Dự báo thời tiết" [attr.aria-busy]="loading()">
+  <div class="location">
+    <label for="weather-city">Thời tiết</label>
+    <select #place id="weather-city" (change)="refresh(place.selectedIndex)">
+      @for (c of cities; track c.name) {
+        <option [selected]="c === city()">{{c.name}}</option>
+      }
+    </select>
+    <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo ↗</a>
+  </div>
+  @if (data(); as w) {
+    <div class="now">
+      <strong>{{w.current.temperature_2m | number:'1.0-0'}}°C</strong>
+      <span>{{condition(w.current.weather_code,w.current.is_day)}}</span>
+      <small>Cảm giác như {{w.current.apparent_temperature | number:'1.0-0'}}°C</small>
+    </div>
+    <div class="days">
+      @for (date of w.daily.time; track date; let i = $index) {
+        <div>
+          <b>{{i === 0 ? 'Hôm nay' : (date | date:'dd/MM')}}</b>
+          <span>{{condition(w.daily.weather_code[i])}}</span>
+          <span>{{w.daily.temperature_2m_min[i] | number:'1.0-0'}}° – {{w.daily.temperature_2m_max[i] | number:'1.0-0'}}°</span>
+          <small title="Khả năng có mưa">Mưa {{w.daily.precipitation_probability_max[i] == null ? '—' : w.daily.precipitation_probability_max[i] + '%'}}</small>
+        </div>
+      }
+    </div>
+  } @else if (loading()) {
+    <span role="status">Đang tải dự báo…</span>
+  } @else {
+    <div role="status">Chưa tải được dự báo. <button class="spring-btn" (click)="refresh()">Thử lại</button></div>
+  }
+</section>
