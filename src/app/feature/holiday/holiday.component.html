@@ -1,17 +1,17 @@
 <main class="spring-wrap">
   <div class="spring-banner">
-    <h1>Holidays</h1>
-    <span>Special dates &amp; annual traditions</span>
+    <h1>Ngày lễ & nghỉ phép</h1>
+    <span>Quản lý lịch nghỉ và các ngày kỷ niệm</span>
   </div>
   <section class="spring-sheet leave">
-    <h2>Nghỉ phép cá nhân</h2>
+    <h2><i nz-icon nzType="calendar"></i>Nghỉ phép cá nhân</h2>
     <form (ngSubmit)="space.changeLeave(start,end,kind)" ngNativeValidate>
       <label>Loại nghỉ<select name="kind" [(ngModel)]="kind"><option>Phép năm</option><option>Nghỉ ốm</option><option>Không lương</option></select></label>
       <label>Từ ngày<input required type="date" name="start" [(ngModel)]="start" (change)="end=end<start?start:end"></label>
       <label>Đến ngày<input required type="date" name="end" [min]="start" [(ngModel)]="end"></label>
-      <button class="spring-btn primary" [disabled]="!start || !end || end < start || space.saving()">+ Thêm ngày nghỉ</button>
+      <button class="spring-btn primary" [disabled]="!start || !end || end < start || space.saving()"><i nz-icon nzType="plus"></i> Thêm ngày nghỉ</button>
     </form>
-    @if(space.leaveError()){<p role="alert">{{space.leaveError()}} <button (click)="space.refreshLeave()">Thử lại</button></p>}
+    @if(space.leaveError()){<p role="alert">{{space.leaveError()}} <button class="spring-btn" (click)="space.refreshLeave()"><i nz-icon nzType="reload"></i> Thử lại</button></p>}
     @for(l of space.leaves();track l.id){
       <div><strong>{{l.kind}}</strong> {{l.start|date:'dd/MM/yyyy'}} – {{l.end|date:'dd/MM/yyyy'}}
       <button class="spring-btn" [disabled]="space.saving()" (click)="space.changeLeave('','','',l.id)">Hủy nghỉ</button></div>
@@ -25,27 +25,27 @@
   </section>
   <section class="spring-sheet">
     <div class="spring-tools">
-      <h2><i nz-icon nzType="gift" aria-hidden="true"></i> My holidays <small>{{ tableConfig.totalRecords }}</small></h2>
+      <h2><i nz-icon nzType="gift" aria-hidden="true"></i> Ngày lễ của tôi <small>{{ tableConfig.totalRecords }}</small></h2>
       <div class="spring-group">
         <form (ngSubmit)="onChangePageIndex(1)">
           <button aria-label="Search"><i nz-icon nzType="search"></i></button>
-          <input type="search" name="keyword" aria-label="Holiday name" placeholder="Search holidays" [(ngModel)]="keyword" (input)="!keyword && onChangePageIndex(1)">
+          <input type="search" name="keyword" aria-label="Holiday name" placeholder="Tìm ngày lễ" [(ngModel)]="keyword" (input)="!keyword && onChangePageIndex(1)">
         </form>
-        <button class="spring-btn primary" (click)="onAddHoliday()"><i nz-icon nzType="plus"></i>Add holiday</button>
+        <button class="spring-btn primary" (click)="onAddHoliday()"><i nz-icon nzType="plus"></i>Thêm ngày lễ</button>
       </div>
     </div>
     @if (dataSource.length) {
       <table class="spring-table">
-        <thead><tr><th>Holiday</th><th>Start date</th><th>End date</th><th>Description</th><th><i nz-icon nzType="sync" aria-hidden="true"></i> Annual</th><th></th></tr></thead>
+        <thead><tr><th>Ngày lễ</th><th>Bắt đầu</th><th>Kết thúc</th><th>Mô tả</th><th><i nz-icon nzType="sync" aria-hidden="true"></i> Hằng năm</th><th></th></tr></thead>
         <tbody>
           @for (holiday of dataSource; track holiday.id) {
             <tr>
               <td><button class="entry" (click)="openEditTask(holiday)"><i nz-icon nzType="edit" aria-hidden="true"></i> {{ holiday.name }}</button></td>
-              <td data-label="Start">{{ holiday.fromDate | date:'dd MMM yyyy' }}</td>
-              <td data-label="End">{{ holiday.toDate | date:'dd MMM yyyy' }}</td>
+              <td data-label="Bắt đầu">{{ holiday.fromDate | date:'dd MMM yyyy' }}</td>
+              <td data-label="Kết thúc">{{ holiday.toDate | date:'dd MMM yyyy' }}</td>
               <td><app-read-more [value]="holiday.description" [length]="100"/></td>
-              <td data-label="Annual"><input type="checkbox" [attr.aria-label]="'Annual holiday '+holiday.name" [checked]="holiday.isAnnualHoliday" (change)="onChangeAnnualHoliday(holiday,$event)"></td>
-              <td><button class="remove" [attr.aria-label]="'Delete '+holiday.name" (click)="deleteTask(holiday.id,$event)"><i nz-icon nzType="delete"></i></button></td>
+              <td data-label="Hằng năm"><input type="checkbox" [attr.aria-label]="'Lặp hằng năm '+holiday.name" [checked]="holiday.isAnnualHoliday" (change)="onChangeAnnualHoliday(holiday,$event)"></td>
+              <td><button class="remove" [attr.aria-label]="'Xóa '+holiday.name" (click)="deleteTask(holiday.id,$event)"><i nz-icon nzType="delete"></i></button></td>
             </tr>
           }
         </tbody>
@@ -53,18 +53,18 @@
     } @else {
       <div class="spring-empty">
         <i nz-icon nzType="gift"></i>
-        <h3>{{ keyword ? 'No matching holidays' : 'No holidays yet' }}</h3>
-        {{ keyword ? 'Try a different name.' : 'Add a holiday to see it on your calendar.' }}
+        <h3>{{ keyword ? 'Không có kết quả' : 'Chưa có ngày lễ riêng' }}</h3>
+        {{ keyword ? 'Thử tìm với tên khác.' : 'Thêm ngày lễ để hiển thị trên lịch cá nhân.' }}
       </div>
     }
     @if (tableConfig.totalRecords > 10 || tableConfig.pageIndex > 1) {
       <div class="spring-group pages">
-        <select class="spring-btn" aria-label="Page size" [ngModel]="tableConfig.pageSize" (ngModelChange)="onPageSizeChange($event)">
-          @for (n of pageSizeOptions; track n) { <option [ngValue]="n">{{ n }} per page</option> }
+        <select class="spring-btn" aria-label="Số dòng mỗi trang" [ngModel]="tableConfig.pageSize" (ngModelChange)="onPageSizeChange($event)">
+          @for (n of pageSizeOptions; track n) { <option [ngValue]="n">{{ n }} dòng</option> }
         </select>
-        <button class="spring-btn" [disabled]="tableConfig.pageIndex === 1" (click)="onChangePageIndex(tableConfig.pageIndex-1)"><i nz-icon nzType="left" aria-hidden="true"></i>Previous</button>
+        <button class="spring-btn" [disabled]="tableConfig.pageIndex === 1" (click)="onChangePageIndex(tableConfig.pageIndex-1)"><i nz-icon nzType="left" aria-hidden="true"></i>Trước</button>
         {{ tableConfig.pageIndex }}
-        <button class="spring-btn" [disabled]="tableConfig.pageIndex*tableConfig.pageSize >= tableConfig.totalRecords" (click)="onChangePageIndex(tableConfig.pageIndex+1)">Next<i nz-icon nzType="right" aria-hidden="true"></i></button>
+        <button class="spring-btn" [disabled]="tableConfig.pageIndex*tableConfig.pageSize >= tableConfig.totalRecords" (click)="onChangePageIndex(tableConfig.pageIndex+1)">Sau<i nz-icon nzType="right" aria-hidden="true"></i></button>
       </div>
     }
   </section>

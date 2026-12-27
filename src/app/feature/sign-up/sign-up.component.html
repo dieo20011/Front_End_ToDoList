@@ -14,9 +14,12 @@
         <i nz-icon [nzType]="darkTheme ? 'sun' : 'moon'"></i>
       </button>
     </div>
+    @if (challenge) {
+      <app-verify-code [challenge]="challenge" (back)="challenge = ''"/>
+    } @else {
     <h1>Create an account</h1>
     <p>Plan your days with Panda.</p>
-    <form [formGroup]="signupForm" (ngSubmit)="signup()">
+    <form [formGroup]="signupForm" (ngSubmit)="signup()" (input)="signupError = ''">
       <div class="field">
         <label for="fullname">Full name</label>
         <input id="fullname" formControlName="fullname" placeholder="Enter your full name" autocomplete="name">
@@ -25,7 +28,7 @@
       <div class="field">
         <label for="username">Username</label>
         <input id="username" formControlName="username" placeholder="Choose a username" autocomplete="username">
-        <small class="error" *ngIf="signupForm.get('username')?.touched && signupForm.get('username')?.invalid">Please enter a username.</small>
+        <small class="error" *ngIf="signupForm.get('username')?.touched && signupForm.get('username')?.invalid">Use 3–64 letters, digits, dots, underscores, &#64; or hyphens.</small>
       </div>
       <div class="field">
         <label for="email">Email address</label>
@@ -35,11 +38,15 @@
       <div class="field">
         <label for="password">Password</label>
         <div class="password-wrap"><input id="password" formControlName="password" [type]="isNewPasswordVisible ? 'password' : 'text'" autocomplete="new-password" placeholder="Create a password"><button type="button" class="show-password" (click)="isNewPasswordVisible = !isNewPasswordVisible" [attr.aria-label]="isNewPasswordVisible ? 'Show password' : 'Hide password'">{{ isNewPasswordVisible ? 'Show' : 'Hide' }}</button></div>
-        <small class="error" *ngIf="signupForm.get('password')?.touched && signupForm.get('password')?.invalid">Please enter your password.</small>
+        <small class="error" *ngIf="signupForm.get('password')?.touched && signupForm.get('password')?.invalid">Use 12+ characters with uppercase, lowercase and a digit. Maximum 72 UTF-8 bytes.</small>
       </div>
-      <button class="submit-button" type="submit" [disabled]="signupForm.invalid">Create account <span>&#8594;</span></button>
+      @if (signupError) {
+        <div class="signup-error" role="alert">{{signupError}} <a routerLink="/login">Sign in</a></div>
+      }
+      <button class="submit-button" type="submit" [disabled]="busy || signupForm.invalid">Create account <span>&#8594;</span></button>
     </form>
     <p class="switch-link">Already have an account? <a routerLink="/login">Sign in </a></p>
+    }
   </section>
   <app-holiday-gifts/>
 </main>

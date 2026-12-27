@@ -35,6 +35,7 @@ export interface OpenItemDto extends WorkItemDto {
 }
 
 export interface UpdateStateDto {
+  addTestAlpha: boolean;
   project: string;
   state: string;
   revision: number;

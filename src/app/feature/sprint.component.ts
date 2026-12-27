@@ -1,7 +1,8 @@
-import type { SprintReportDto, SprintItemDto, SprintQueryDto } from './dto/sprint.dto';
+import { NzCheckboxModule } from 'ng-zorro-antd/checkbox';
+import type { SprintDetailsDto, SprintReportDto, SprintItemDto, SprintQueryDto } from './dto/sprint.dto';
 import type { SaveConnectionDto, TfsConnectionDto, UpdateStateDto } from './dto/tfs.dto';
 import type { PendingStateChange, SprintView } from './models/sprint.model';
-import { NzDrawerModule } from 'ng-zorro-antd/drawer';
+
 import { WorkspaceService } from './workspace.service';
 import { LarkReportComponent } from './lark-report.component';
 import { NzIconModule } from 'ng-zorro-antd/icon';
@@ -13,16 +14,16 @@ import { FormsModule } from '@angular/forms';
 import { NzSelectModule } from 'ng-zorro-antd/select';
 import { NzDatePickerModule } from 'ng-zorro-antd/date-picker';
 import { NzModalModule } from 'ng-zorro-antd/modal';
-import { DatePipe, formatDate } from '@angular/common';
+import { NgTemplateOutlet, DatePipe, formatDate } from '@angular/common';
 import { HttpClient, HttpContext, HttpErrorResponse } from '@angular/common/http';
 import { AuthApiService } from '../../core/service/auth.service';
-import { SHOW_API_ERROR_MESSAGE } from '../../core/interceptor/interceptor';
+import { SHOW_LOADING, SHOW_API_ERROR_MESSAGE } from '../../core/interceptor/interceptor';
 import { environment } from '../../environments/environment';
-import { finalize } from 'rxjs';
+import { Subscription, finalize } from 'rxjs';
 
 @Component({
   selector: 'app-sprint',
-  imports: [NzDrawerModule, LarkReportComponent, NzIconModule, DragDropModule, DatePipe, NzInputModule, FormsModule, NzSelectModule, NzDatePickerModule, NzModalModule, NzPaginationModule],
+  imports: [NgTemplateOutlet, NzCheckboxModule, LarkReportComponent, NzIconModule, DragDropModule, DatePipe, NzInputModule, FormsModule, NzSelectModule, NzDatePickerModule, NzModalModule, NzPaginationModule],
   templateUrl: './sprint.component.html',
   styleUrls: ['./sprint.component.scss', './sprint-views.scss']
 })
@@ -97,8 +98,16 @@ export class SprintComponent {
   }
 
   drop(item: SprintItemDto, state: string) {
-    if (item.assignedToOwner && item.state !== state && this.states.includes(state) && !this.loading())
-      this.pending.set({item, state});
+    if (!item.assignedToOwner || item.state === state || !this.states.includes(state) || this.loading()) return;
+    const tags = (item.tags ?? []).map(tag => tag.trim().toLowerCase());
+    const eligible = tags.includes('alpha') && (
+      ((item.type === 'Bug' || item.type === 'Issue') && state === 'Resolved') ||
+      (item.type === 'Task' && state === 'Closed')
+    );
+    const alphaTag = !eligible ? null
+      : tags.includes('test-alpha') ? 'existing'
+      : item.type === 'Issue' ? 'required' : 'available';
+    this.pending.set({ item, state, alphaTag, addTestAlpha: alphaTag === 'required' });
   }
 
   readonly pageSize = signal(10);
@@ -220,11 +229,11 @@ export class SprintComponent {
     this.loading.set(true);
     this.error.set('');
     this.notice.set('');
-    this.http.patch<void>(this.url + '/' + item.id + '/state', { state, project: this.project(), revision: item.revision } satisfies UpdateStateDto, this.options())
+    this.http.patch<void>(this.url + '/' + item.id + '/state', { state, project: this.project(), revision: item.revision, addTestAlpha: change.addTestAlpha } satisfies UpdateStateDto, this.options())
       .subscribe({
         next: () => {
           this.loading.set(false);
-          this.load(true, 'Đã lưu #' + item.id + ' trên TFS · ' + state);
+          this.load(true, 'Đã lưu #' + item.id + ' trên TFS · ' + state + (change.addTestAlpha ? ' · test-alpha' : ''));
         },
         error: e => { this.loading.set(false); this.failure(e); }
       });
@@ -253,9 +262,29 @@ export class SprintComponent {
     });
   }
 
-  activity(item: SprintItemDto) {
-    const change = item.changes.find(c => c.date === this.day());
-    return change ? change.state + (change.closed ? ' · Đã đóng' : '') :
-      (item.changes.filter(c => c.date >= this.from() && c.date <= this.to()).map(c => c.date.slice(8) + '/' + c.date.slice(5,7) + (this.from().slice(0,4) !== this.to().slice(0,4) ? '/' + c.date.slice(0,4) : '')).join(', ') || 'Không có cập nhật');
+  readonly info = signal<SprintDetailsDto | null>(null);
+  readonly detailError = signal(false);
+  private detailRequest?: Subscription;
+
+  openDetails(item: SprintItemDto) {
+    this.detailRequest?.unsubscribe();
+    this.detail.set(item);
+    this.info.set(null);
+    this.detailError.set(false);
+    const options = this.options();
+    options.context.set(SHOW_LOADING, false);
+    this.detailRequest = this.http.get<SprintDetailsDto>(this.url + '/' + item.id, {
+      ...options, params: { project: this.project() }
+    }).subscribe({
+      next: data => this.info.set(data),
+      error: () => this.detailError.set(true)
+    });
   }
+
+  closeDetails() {
+    this.detailRequest?.unsubscribe();
+    this.detail.set(null);
+  }
+
+  ngOnDestroy() { this.detailRequest?.unsubscribe(); }
 }

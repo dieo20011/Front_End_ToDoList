@@ -1,2 +1,13 @@
 @use '../auth-shared';
 
+
+.signup-error {
+  margin-top: 16px;
+  padding: 12px 14px;
+  border-left: 3px solid var(--accent);
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+  color: var(--ink);
+  border-radius: 6px;
+  line-height: 1.5;
+}
+.signup-error a { color: var(--accent); font-weight: 700; white-space: nowrap; }

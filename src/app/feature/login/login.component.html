@@ -14,6 +14,9 @@
         <i nz-icon [nzType]="darkTheme ? 'sun' : 'moon'"></i>
       </button>
     </div>
+    @if (challenge) {
+      <app-verify-code [challenge]="challenge" (back)="challenge = ''"/>
+    } @else {
     <h1>Welcome back</h1>
     <p>Sign in to your personal calendar.</p>
     <form [formGroup]="loginForm" (ngSubmit)="login()">
@@ -27,9 +30,10 @@
         <div class="password-wrap"><input id="password" formControlName="password" [type]="isNewPasswordVisible ? 'password' : 'text'" autocomplete="current-password" placeholder="Enter your password"><button type="button" class="show-password" (click)="isNewPasswordVisible = !isNewPasswordVisible" [attr.aria-label]="isNewPasswordVisible ? 'Show password' : 'Hide password'">{{ isNewPasswordVisible ? 'Show' : 'Hide' }}</button></div>
         <small class="error" *ngIf="loginForm.get('password')?.touched && loginForm.get('password')?.invalid">Please enter your password.</small>
       </div>
-      <button class="submit-button" type="submit" [disabled]="loginForm.invalid">Sign in <span>&#8594;</span></button>
+      <button class="submit-button" type="submit" [disabled]="busy || loginForm.invalid">Sign in <span>&#8594;</span></button>
     </form>
     <p class="switch-link">Don't have an account? <a routerLink="/sign-up">Create an account </a></p>
+    }
   </section>
   <app-holiday-gifts/>
 </main>

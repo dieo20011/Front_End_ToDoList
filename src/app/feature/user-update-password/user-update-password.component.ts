@@ -1,6 +1,7 @@
+import { strongPassword } from '../../../shared/util/password.validator';
 import { CommonModule } from '@angular/common';
 import { Component, Inject, OnInit } from '@angular/core';
-import { ReactiveFormsModule, FormsModule, FormBuilder, FormGroup, Validators, ValidatorFn, AbstractControl, ValidationErrors } from '@angular/forms';
+import { ReactiveFormsModule, FormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzFormModule } from 'ng-zorro-antd/form';
 import { NzIconModule } from 'ng-zorro-antd/icon';
@@ -38,15 +39,15 @@ export class UserUpdatePasswordComponent {
       private readonly _authSvc: AuthApiService
     ) {
       this.form = this.fb.group({
-        newPassword: ['', [Validators.required, this.passwordValidator()]],
+        newPassword: ['', [Validators.required, strongPassword]],
         oldPassword: ['', [Validators.required, whitespaceValidator]],
       });
     }
   
     update() {
       const data = {
-        newPassword: this.form.get('newPassword')?.value.trim(),
-        oldPassword: this.form.get('oldPassword')?.value.trim()
+        newPassword: this.form.get('newPassword')?.value,
+        oldPassword: this.form.get('oldPassword')?.value
       };
       this._authSvc.updatePassword(this.id, data).subscribe((resp) => {
         if(resp.status) {
@@ -56,20 +57,6 @@ export class UserUpdatePasswordComponent {
       })
     }
 
-    passwordValidator(): ValidatorFn {
-      return (control: AbstractControl): ValidationErrors | null => {
-        const password = control.value;
-        
-        const minLength = 8;
-        const hasUpperCase = /[A-Z]/.test(password);
-        const hasLowerCase = /[a-z]/.test(password);
-        const hasDigit = /\d/.test(password);
-        const isValid = hasUpperCase && hasLowerCase && hasDigit && password.length >= minLength;
-    
-        return isValid ? null : { passwordStrength: true };
-      };
-    }
-    
     onDestroyModal() {
       this._nzModalRef.destroy();
     }

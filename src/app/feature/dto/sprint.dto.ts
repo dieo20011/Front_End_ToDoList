@@ -7,6 +7,9 @@ export interface SprintChangeDto {
 }
 
 export interface SprintItemDto extends WorkItemDto {
+  startedOn: string | null;
+  closedOn: string | null;
+  tags: string[];
   revision: number;
   assignedToOwner: boolean;
   changes: SprintChangeDto[];
@@ -59,3 +62,17 @@ export type SprintQueryDto = {
   iteration?: string;
   day?: string;
 };
+
+export interface SprintDetailsDto {
+  assignedTo: string | null;
+  createdBy: string | null;
+  created: string | null;
+  updated: string | null;
+  area: string | null;
+  priority: string | null;
+  severity: string | null;
+  parent: string | null;
+  description: string | null;
+  repro: string | null;
+  acceptance: string | null;
+}

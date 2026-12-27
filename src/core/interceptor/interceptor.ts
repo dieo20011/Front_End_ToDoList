@@ -1,6 +1,6 @@
+import { AuthApiService } from '../service/auth.service';
 import { inject } from '@angular/core';
 import {
-  HttpContextToken,
   HttpErrorResponse,
   HttpEvent,
   HttpEventType,
@@ -15,9 +15,8 @@ import { GlobalSpinnerStore } from '../../shared/global-sniper/global-sniper.sto
 import { ApiResponse } from '../models/api/api.model';
 import { environment } from '../../environments/environment';
 
-export const SHOW_LOADING = new HttpContextToken<boolean>(() => true);
-export const SHOW_API_MESSAGE = new HttpContextToken<boolean>(() => true);
-export const SHOW_API_ERROR_MESSAGE = new HttpContextToken<boolean>(() => true);
+import { SHOW_LOADING, SHOW_API_ERROR_MESSAGE } from './http-context';
+export * from './http-context';
 
 export const apiCallInterceptor = (req: HttpRequest<unknown>, next: HttpHandlerFn) => {
   const notification = inject(NzNotificationService);
@@ -29,6 +28,11 @@ export const apiCallInterceptor = (req: HttpRequest<unknown>, next: HttpHandlerF
   req = req.clone({
     url: !req.url.includes('http') ? environment.API_DOMAIN + req.url : req.url,
   });
+
+  const auth = inject(AuthApiService);
+  const token = req.url.startsWith(environment.API_DOMAIN + '/api/') &&
+    !/\/auth\/(login|register|verify)$/.test(req.url) ? auth.getToken() : null;
+  if (token) req = req.clone({setHeaders:{Authorization:'Bearer ' + token}});
 
   runIf(showLoading, () => globalSpinStore.start());
 
@@ -55,9 +59,12 @@ export const apiCallInterceptor = (req: HttpRequest<unknown>, next: HttpHandlerF
       finalize: () => runIf(showLoading, () => globalSpinStore.stop()),
     }),
     catchError((error: HttpErrorResponse, _: Observable<HttpEvent<unknown>>) => {
-      if (showApiErrorMessage) {
+      if (error.status === 401 && token && auth.getToken() === token) {
+        auth.logout();
+      } else if (showApiErrorMessage) {
         const message = typeof error.error?.errorMessage === 'string'
           ? error.error.errorMessage
+          : error.status === 429 ? 'Too many attempts. Please wait before trying again.'
           : error.status === 0
             ? 'Cannot reach the server. Please check your connection and try again.'
             : 'The server is temporarily unavailable. Please try again later.';

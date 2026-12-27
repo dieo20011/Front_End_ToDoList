@@ -208,7 +208,8 @@
                       <b [class.bug]="item.type === 'Bug'" [class.task]="item.type === 'Task'" class="kind"><i nz-icon [nzType]="item.type === 'Issue' ? 'info-circle' : item.type === 'Bug' ? 'bug' : 'check-square'" aria-hidden="true"></i>{{ item.type }} #{{ item.id }}</b>
                       @if (item.assignedToOwner) { <i nz-icon nzType="holder" aria-hidden="true"></i> }
                     </div>
-                    <button class="inspect" (click)="detail.set(item)">{{ item.title }}</button>
+                    <button class="inspect" (click)="openDetails(item)">{{ item.title }}</button>
+                    <ng-container *ngTemplateOutlet="workTags; context: {$implicit: item.tags}" />
                     @if (item.assignedToOwner) {
                       <nz-select [attr.aria-label]="'Trạng thái #'+item.id" [attr.data-state]="item.state" [nzDisabled]="loading()"
                         [ngModel]="pending()?.item === item ? pending()?.state : item.state" (ngModelChange)="drop(item,$event)">
@@ -224,20 +225,23 @@
         </div>
       } @else {
       <table class="spring-table">
-        <thead><tr><th>Công việc</th><th>{{ day() ? 'Lần cập nhật cuối của bạn' : 'Ngày cập nhật' }}</th><th>Trạng thái</th></tr></thead>
+        <thead><tr><th>Công việc</th><th>Ngày bắt đầu</th><th>Ngày kết thúc</th><th>Trạng thái</th></tr></thead>
         <tbody>
           @for (item of data.items; track item.id) {
             <tr>
-              <td><button class="inspect" (click)="detail.set(item)">
+              <td><button class="inspect" (click)="openDetails(item)">
                 <b [class.bug]="item.type === 'Bug'" [class.task]="item.type === 'Task'" class="kind"><i nz-icon [nzType]="item.type === 'Issue' ? 'info-circle' : item.type === 'Bug' ? 'bug' : 'check-square'" aria-hidden="true"></i>{{ item.type }} #{{ item.id }}</b> {{ item.title }}
-              </button></td>
-              <td data-label="Cập nhật">{{ activity(item) }}</td>
+              </button>
+              <ng-container *ngTemplateOutlet="workTags; context: {$implicit: item.tags}" />
+              </td>
+              <td class="work-date" data-label="Bắt đầu">{{ (item.startedOn | date:'dd/MM/yyyy') || '—' }}</td>
+              <td class="work-date" data-label="Kết thúc">{{ (item.closedOn | date:'dd/MM/yyyy') || '—' }}</td>
               <td data-label="Hiện tại">
                 <label class="sr-only" [for]="'state-'+item.id">Trạng thái #{{ item.id }}</label>
                 <nz-select [nzId]="'state-'+item.id" [attr.data-state]="item.state"
                   [nzDisabled]="!item.assignedToOwner || loading() || !!error()"
                   [ngModel]="pending()?.item === item ? pending()?.state : item.state"
-                  (ngModelChange)="pending.set({item, state: $event})">
+                  (ngModelChange)="drop(item, $event)">
                   @if (!states.includes(item.state)) {
                     <nz-option [nzValue]="item.state" [nzLabel]="item.state" nzDisabled />
                   }
@@ -276,6 +280,18 @@
       @if (pending(); as change) {
         <div>{{ change.item.type }} #{{ change.item.id }} · {{ change.item.title }}</div>
         <strong>{{ change.item.state }} → {{ change.state }}</strong>
+        @if (change.alphaTag) {
+          <div class="alpha-option">
+            @if (change.alphaTag === 'required') {
+              <span>Issue có tag <b>alpha</b> sẽ tự động được thêm <b>test-alpha</b>.</span>
+            } @else if (change.alphaTag === 'available') {
+              <label nz-checkbox [(ngModel)]="change.addTestAlpha">Thêm tag <b>test-alpha</b></label>
+            } @else {
+              <span>Đã có tag <b>test-alpha</b></span>
+            }
+            <small>Giữ nguyên các tag hiện có trên TFS.</small>
+          </div>
+        }
       }
     </ng-container>
   </nz-modal>
@@ -285,17 +301,59 @@
   </nz-modal>
 </main>
 
-<nz-drawer [nzVisible]="!!detail()" nzTitle="Chi tiết công việc" nzWidth="min(440px, 100vw)" (nzOnClose)="detail.set(null)">
- <ng-container *nzDrawerContent>
- @if(detail();as row){
- <article class="details">
- <strong>{{row.type}} #{{row.id}} · {{row.state}}</strong>
- <h2>{{row.title}}</h2>
- <p>{{row.iteration}}</p>
- <p>{{row.assignedToOwner ? 'Đang giao cho tôi' : 'Không giao cho tôi'}}</p>
- <h3>Hoạt động trong kỳ</h3>
- @for(c of row.changes;track $index){<p>{{c.date|date:'dd/MM/yyyy'}} · {{c.state}}</p>}@empty{<p>Chưa có thay đổi</p>}
- <a class="spring-btn primary" [href]="'https://tfs.tmtco.dev/TMT01Collection/'+project()+'/_workitems/edit/'+row.id" target="_blank" rel="noreferrer">Mở trên TFS ↗</a>
- </article>}
- </ng-container>
-</nz-drawer>
+<nz-modal [nzVisible]="!!detail()" nzWidth="min(1120px, calc(100vw - 16px))" [nzBodyStyle]="{maxHeight: 'calc(100dvh - 130px)', overflow: 'auto'}" [nzCentered]="true" nzClassName="spring-dialog work-modal"
+  [nzFooter]="null" (nzOnCancel)="closeDetails()" nzTitle="Chi tiết công việc">
+  <ng-container *nzModalContent>
+    @if (detail(); as row) {
+      <article class="details">
+        <header>
+          <b>{{row.type}} #{{row.id}}</b>
+          <strong [attr.data-state]="row.state">{{row.state}}</strong>
+          <a [href]="'https://tfs.tmtco.dev/TMT01Collection/'+project()+'/_workitems/edit/'+row.id" target="_blank" rel="noreferrer">Mở trên TFS <i nz-icon nzType="export"></i></a>
+        </header>
+        <h3>{{row.title}}</h3>
+        <ng-container *ngTemplateOutlet="workTags; context: {$implicit: row.tags, showEmpty: true}" />
+        <div class="dates">
+          <div><i nz-icon nzType="calendar"></i> Ngày bắt đầu<b>{{(row.startedOn | date:'dd/MM/yyyy') || 'Chưa xác định'}}</b></div>
+          <div><i nz-icon nzType="check-circle"></i> Ngày kết thúc<b>{{(row.closedOn | date:'dd/MM/yyyy') || 'Chưa đóng'}}</b></div>
+        </div>
+        <dl>
+          <div><dt>Dự án</dt><dd>{{ projectName() }}</dd></div>
+          <div><dt>Sprint</dt><dd>{{row.iteration}}</dd></div>
+          @if (info(); as d) {
+            <div><dt>Người phụ trách</dt><dd>{{d.assignedTo || 'Chưa phân công'}}</dd></div>
+            <div><dt>Khu vực</dt><dd>{{d.area || '—'}}</dd></div>
+            <div><dt>Ưu tiên / Mức độ</dt><dd>{{d.priority || '—'}} · {{d.severity || '—'}}</dd></div>
+            <div><dt>Công việc cha</dt><dd>{{d.parent ? '#' + d.parent : '—'}}</dd></div>
+            <div><dt>Người tạo</dt><dd>{{d.createdBy || '—'}} · {{d.created | date:'dd/MM/yyyy'}}</dd></div>
+            <div><dt>Cập nhật gần nhất</dt><dd>{{d.updated | date:'dd/MM/yyyy HH:mm'}} · Rev {{row.revision}}</dd></div>
+          }
+        </dl>
+        @if (info(); as d) {
+          @if (d.description) {<h4>Mô tả</h4><div class="rich" [innerHTML]="d.description"></div>}
+          @if (d.repro) {<h4>Các bước tái hiện</h4><div class="rich" [innerHTML]="d.repro"></div>}
+          @if (d.acceptance) {<h4>Tiêu chí nghiệm thu</h4><div class="rich" [innerHTML]="d.acceptance"></div>}
+        } @else if (detailError()) {
+          <div role="alert">Chưa tải được nội dung từ TFS. <button (click)="openDetails(row)">Thử lại</button></div>
+        } @else { <small role="status">Đang tải thông tin từ TFS…</small> }
+        <h4>Hoạt động của tôi trong kỳ</h4>
+        <div class="changes">
+          @for(c of row.changes;track c.date){<span>{{c.date|date:'dd/MM/yyyy'}} · {{c.state}}</span>}
+          @empty {<small>Không có cập nhật trong kỳ.</small>}
+        </div>
+      </article>
+    }
+  </ng-container>
+</nz-modal>
+
+<ng-template #workTags let-tags let-showEmpty="showEmpty">
+  @if (tags?.length) {
+    <div class="work-tags" aria-label="Tag trên TFS">
+      @for (tag of tags; track $index) {
+        <span [attr.data-tag]="tag.toLowerCase()">{{ tag }}</span>
+      }
+    </div>
+  } @else if (showEmpty) {
+    <small>Chưa có tag</small>
+  }
+</ng-template>

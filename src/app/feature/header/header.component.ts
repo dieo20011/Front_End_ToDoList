@@ -127,16 +127,13 @@ export class HeaderComponent implements OnInit {
     });
     modalRef.afterClose.subscribe((reload: boolean) => {
       if (!reload) return;
-      this._notification.success('Update password successfully', '');
-      this.getMe();
+      this._notification.success('Password updated. Please sign in again.', '');
+      this._authSvc.logout();
     });
   }
 
   logOut() {
     this._authSvc.logout();
-    if (!this._authSvc.getToken()) {
-      this.router.navigateByUrl('/login');
-      this._notification.success('Sign out success !!!', '');
-    }
+    this._notification.success('Signed out', '');
   }
 }
